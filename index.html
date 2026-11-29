@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d57">
+<title>汴京商街 · 联机牌桌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 热闹但讲究的宋代街市，像一套印刷精良的纸牌
+IDEA: 汴京商街的招牌与印章——每张牌是一块店招，店名用书法字，归属用朱红印章
+PICTURE: 牌桌本身就是画面：客人队列、店招、菜签、商术牌
+COLOUR and TYPE: 天青为底、墨色为字、朱砂与金点缀；书法字做牌名，宋体做标题，黑体做操作
+LAYOUT: 手机一栏，从上到下：告示 → 竞拍 → 客人 → 店铺 → 菜单 → 我的街；宽屏两栏，右侧是我的街
+*/
+:root {
+  color-scheme: light dark;
+  --bg: #e3ebe7; --paper: #fbfaf6; --paper2: #f1efe7; --ink: #1d2725; --ink2: #56645f; --ink3: #85918c; --line: #c9d5cf;
+  --qing: #2f5d57; --qing-bg: #dfece8; --zhu: #b33f2c; --zhu-bg: #f6e3de; --jin: #9b7a2c; --jin-bg: #f4ecd6; --zhe: #84552f; --zhe-bg: #f1e4d6;
+  --r1: #9b7a2c; --r2: #b33f2c; --r3: #2f5d57; --r4: #7b8782;
+  --brush: "Ma Shan Zheng", "STXingkai", "STKaiti", "KaiTi", "Kaiti SC", serif;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --sans: system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --r: 10px; --shadow: 0 1px 0 rgba(0,0,0,.04), 0 2px 8px rgba(30,45,40,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111715; --paper: #1b2320; --paper2: #212b28; --ink: #e5ece9; --ink2: #a1b1ab; --ink3: #74847e; --line: #33413c;
+    --qing: #86bdb2; --qing-bg: #1f3531; --zhu: #e27a63; --zhu-bg: #3a2420; --jin: #d6b46a; --jin-bg: #342c1a; --zhe: #d29a6b; --zhe-bg: #33261b;
+    --r1: #d6b46a; --r2: #e27a63; --r3: #86bdb2; --r4: #8e9b96; --shadow: 0 1px 0 rgba(0,0,0,.3);
+  }
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+body.has-bg { background-size: cover; background-attachment: fixed; background-position: center; }
+button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 0 14px; min-height: 40px; }
+button:hover { border-color: var(--ink3); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--qing); outline-offset: 1px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.pri { background: var(--qing); color: #fff; border-color: var(--qing); font-weight: 600; }
+button.red { background: var(--zhu); color: #fff; border-color: var(--zhu); font-weight: 600; }
+button.sm { min-height: 32px; padding: 0 10px; font-size: 13px; }
+button.ghost { background: transparent; border-color: transparent; }
+@media (prefers-color-scheme: dark) { button.pri, button.red { color: #10201c; } }
+input, select { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-height: 42px; padding: 0 12px; }
+input[type=checkbox], input[type=radio] { min-height: 0; width: 18px; height: 18px; padding: 0; margin: 3px 0 0; accent-color: var(--qing); flex: none; }
+label.ck { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+label.ck .d { display: block; font-size: 12.5px; color: var(--ink2); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(12px, env(safe-area-inset-left)) 120px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; }
+.muted { color: var(--ink2); }
+.small { font-size: 13px; }
+.brush { font-family: var(--brush); font-weight: 400; }
+.serif { font-family: var(--serif); }
+.money { font-family: var(--serif); font-weight: 700; color: var(--jin); white-space: nowrap; }
+h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.15; text-wrap: balance; }
+h2 { font-size: 17px; }
+.sec { margin-top: 14px; }
+.sec > .hd { display: flex; align-items: baseline; gap: 10px; margin: 0 2px 6px; }
+.sec > .hd h2 { font-size: 16px; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; box-shadow: var(--shadow); }
+
+/* 顶栏 */
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: max(8px, env(safe-area-inset-top)) 0 8px; border-bottom: 1px solid var(--line); }
+.top .title { font-family: var(--brush); font-size: 30px; line-height: 1; color: var(--ink); }
+.top .row { flex-wrap: nowrap; }
+@media (max-width: 600px) { .top .title { font-size: 24px; } .top .tag, .top .code { font-size: 12px; } .top button.sm { padding: 0 8px; } }
+.top .code { font-family: var(--serif); font-weight: 700; letter-spacing: 2px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.status { margin-top: 8px; padding: 10px 12px; border-radius: var(--r); background: var(--paper); border: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+.status.mine { background: var(--qing); color: #fff; border-color: var(--qing); }
+@media (prefers-color-scheme: dark) { .status.mine { color: #10201c; } }
+.status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink3); flex: none; }
+.status.mine .dot { background: #fff; animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .status.mine .dot { animation: none; } }
+
+.layout { display: grid; gap: 0 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 980px) { .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } .layout .side { position: sticky; top: 120px; align-self: start; max-height: calc(100vh - 130px); overflow: auto; padding-bottom: 20px; } }
+
+/* 横向卡牌行 */
+.strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px; }
+.strip > * { flex: none; scroll-snap-align: start; }
+
+/* 卡牌通用 */
+.card { position: relative; width: 148px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.card .art { position: absolute; inset: 0 0 auto 0; width: 100%; height: 86px; object-fit: cover; opacity: .9; }
+.card .art + * { margin-top: 70px; }
+.card .nm { font-family: var(--brush); font-size: 24px; line-height: 1.05; }
+.card .tx { font-size: 12.5px; color: var(--ink2); line-height: 1.4; }
+.card .ft { margin-top: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.card.sel { outline: 2px solid var(--qing); }
+.card.dim { opacity: .55; }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; font-family: var(--serif); font-weight: 700; font-size: 14px; background: var(--jin-bg); color: var(--jin); white-space: nowrap; }
+.badge.zhu { background: var(--zhu-bg); color: var(--zhu); }
+.badge.qing { background: var(--qing-bg); color: var(--qing); }
+.tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 10px; background: var(--paper2); color: var(--ink2); border: 1px solid var(--line); white-space: nowrap; }
+.tag.zhu { color: var(--zhu); border-color: var(--zhu); background: var(--zhu-bg); }
+.tag.qing { color: var(--qing); border-color: var(--qing); background: var(--qing-bg); }
+
+/* 店铺印章字 */
+.seal { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; font-family: var(--brush); font-size: 24px; line-height: 1; color: #fff; flex: none; }
+.seal.sm { width: 22px; height: 22px; font-size: 15px; border-radius: 4px; }
+.seal.xs { width: 18px; height: 18px; font-size: 13px; border-radius: 4px; }
+.c-zhu { background: var(--zhu); } .c-jin { background: var(--jin); } .c-qing { background: var(--qing); } .c-zhe { background: var(--zhe); }
+@media (prefers-color-scheme: dark) { .seal { color: #121816; } }
+.seal.off { background: transparent; color: var(--ink3); border: 1px dashed var(--ink3); }
+.thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; }
+.shop .hdr { display: flex; gap: 8px; align-items: center; }
+.shop .hdr .nm { font-size: 21px; }
+.shop .inc { font-size: 13px; }
+
+/* 客人 */
+.cust { width: 156px; background: linear-gradient(var(--paper), var(--paper)); }
+.cust .pos { font-size: 12px; color: var(--ink2); display: flex; justify-content: space-between; }
+.cust .eat { display: flex; align-items: baseline; gap: 4px; }
+.cust .eat b { font-family: var(--serif); font-size: 28px; line-height: 1; color: var(--zhu); }
+.cust .shops { display: flex; flex-wrap: wrap; gap: 4px; }
+.coins { display: inline-flex; gap: 2px; }
+.coin { width: 12px; height: 12px; border-radius: 50%; background: var(--jin); box-shadow: inset 0 0 0 3px var(--jin-bg); }
+
+/* 菜签 */
+.dish { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 14px; background: var(--paper2); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
+.dish .rk { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-family: var(--serif); font-size: 12px; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .dish .rk { color: #121816; } }
+.rk1 { background: var(--r1); } .rk2 { background: var(--r2); } .rk3 { background: var(--r3); } .rk4 { background: var(--r4); }
+.dish.pick { cursor: pointer; } .dish.on { outline: 2px solid var(--zhu); }
+.dishes { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* 菜单供应 */
+.supply { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.sup { display: flex; gap: 10px; align-items: center; padding: 10px; }
+.sup .big { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: var(--brush); font-size: 22px; flex: none; }
+@media (prefers-color-scheme: dark) { .sup .big { color: #121816; } }
+
+/* 商术牌 */
+.strat { width: 150px; border-top: 4px solid var(--qing); }
+.strat.neg { border-top-color: var(--zhu); }
+.strat.extra::after { content: "加料"; position: absolute; top: 8px; right: 8px; font-size: 11px; color: var(--zhu); border: 1px solid var(--zhu); border-radius: 4px; padding: 0 4px; }
+.strat .nm { font-size: 22px; }
+.back { width: 150px; min-height: 150px; background: var(--qing); border-color: var(--qing); display: grid; place-items: center;
+  background-image: repeating-linear-gradient(45deg, transparent 0 9px, rgba(255,255,255,.12) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 9px, rgba(255,255,255,.12) 9px 10px); }
+.back .seal { width: 44px; height: 44px; font-size: 30px; background: var(--zhu); }
+
+/* 竞拍板 */
+.bidboard { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.slot { border: 1px dashed var(--line); border-radius: 8px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--paper2); }
+.slot .v { font-family: var(--serif); font-weight: 700; color: var(--jin); font-size: 20px; }
+.slot.taken { border-style: solid; background: var(--paper); }
+.slot.can { border: 2px solid var(--qing); cursor: pointer; background: var(--qing-bg); }
+.who { font-size: 12.5px; font-weight: 600; }
+.orderline { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.orderline .on { background: var(--qing); color: #fff; border-color: var(--qing); }
+@media (prefers-color-scheme: dark) { .orderline .on { color: #10201c; } }
+
+/* 告示 */
+.notice { display: flex; gap: 12px; align-items: center; border-left: 0; }
+.notice .seal { width: 42px; height: 42px; font-size: 26px; background: var(--zhu); }
+.notice .nm { font-family: var(--brush); font-size: 24px; line-height: 1.1; }
+.effects { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+
+/* 我的街 */
+.me .head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.me .bigmoney { font-family: var(--serif); font-weight: 700; font-size: 34px; color: var(--jin); line-height: 1; }
+.sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.site { border: 1px dashed var(--line); border-radius: 8px; padding: 6px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; text-align: center; font-size: 12px; background: var(--paper2); }
+.site .fee { color: var(--ink3); font-size: 11.5px; }
+.site.next { border: 2px solid var(--qing); }
+.site.has { border-style: solid; background: var(--paper); }
+.site.built { background: var(--qing-bg); border-color: var(--qing); }
+.site .sn { font-family: var(--brush); font-size: 18px; line-height: 1; }
+.site .plus { font-size: 11px; color: var(--qing); font-weight: 700; }
+.site button { min-height: 30px; font-size: 12px; padding: 0 6px; width: 100%; }
+.hand { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.hand > * { flex: none; }
+
+/* 其他玩家 */
+.others { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.opp .nmrow { display: flex; gap: 8px; align-items: center; }
+.opp .pn { font-weight: 700; }
+.mini { display: grid; grid-template-columns: repeat(8, 18px); gap: 3px; margin-top: 6px; }
+.mini span { width: 18px; height: 18px; border-radius: 4px; border: 1px dashed var(--line); display: grid; place-items: center; font-family: var(--brush); font-size: 13px; color: #fff; }
+@media (prefers-color-scheme: dark) { .mini span { color: #121816; } }
+.mini span.plan { border-style: solid; border-color: var(--ink3); color: var(--ink2); background: transparent; }
+.online { width: 8px; height: 8px; border-radius: 50%; background: #4a9a6c; display: inline-block; }
+.online.off { background: var(--ink3); }
+.turnmark { color: var(--qing); font-weight: 700; }
+
+/* 日志 */
+.log { list-style: none; margin: 0; padding: 0; font-size: 13px; max-height: 320px; overflow: auto; }
+.log li { padding: 5px 2px; border-bottom: 1px solid var(--line); color: var(--ink2); }
+.log li:first-child { color: var(--ink); }
+
+/* 底部操作栏 */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--paper); border-top: 1px solid var(--line); padding: 10px max(12px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+.dock .in { max-width: 1240px; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dock .hint { font-size: 13px; color: var(--ink2); flex: 1 1 200px; }
+
+/* 弹窗 */
+.mask { position: fixed; inset: 0; z-index: 50; background: rgba(15, 22, 20, .55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+@media (min-width: 640px) { .mask { align-items: center; } }
+.modal { background: var(--paper); color: var(--ink); width: min(560px, 100%); max-height: calc(100vh - 40px); overflow: auto; border-radius: 14px; padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.modal h2 { font-size: 20px; margin-bottom: 8px; }
+.modal .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.modal .acts button { min-width: 96px; }
+.lines { width: 100%; border-collapse: collapse; font-size: 14px; }
+.lines td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.lines td:last-child { text-align: right; font-family: var(--serif); font-weight: 700; white-space: nowrap; }
+.lines tr.total td { border-bottom: 0; font-size: 17px; }
+.lines td.note { text-align: left; font-family: var(--sans); font-weight: 400; font-size: 13px; color: var(--ink2); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.choices button { min-height: 48px; }
+.choices button.on { border: 2px solid var(--qing); background: var(--qing-bg); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 60; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: min(92vw, 520px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.cover { position: fixed; inset: 0; z-index: 70; background: var(--qing); color: #fff; display: grid; place-items: center; text-align: center; padding: 24px; }
+.cover .title { font-family: var(--brush); font-size: 44px; }
+
+/* 首页 */
+.home { min-height: 100vh; display: grid; place-items: center; padding: 24px 12px; }
+.home .box { width: min(520px, 100%); }
+.hero { text-align: center; margin-bottom: 18px; }
+.hero .title { font-family: var(--brush); font-size: 64px; line-height: 1; }
+.hero .sub { color: var(--ink2); margin-top: 6px; }
+.hero .seals { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.form { display: flex; flex-direction: column; gap: 10px; }
+.form .lbl { font-size: 13px; color: var(--ink2); margin-bottom: -4px; }
+.err { color: var(--zhu); font-size: 13px; }
+.bigcode { font-family: var(--serif); font-size: 44px; font-weight: 700; letter-spacing: 8px; text-align: center; }
+.seat { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 16px; }
+.cfg .grp { padding: 8px 0; }
+.cfg .grp h3 { font-size: 14px; margin-bottom: 4px; }
+.check li { list-style: none; padding: 6px 0; display: flex; gap: 8px; }
+.check { padding: 0; margin: 0; }
+.ok { color: #3f8a5c; font-weight: 700; } .bad { color: var(--zhu); font-weight: 700; }
+.final { background: var(--zhu); color: #fff; border-color: var(--zhu); }
+@media (prefers-color-scheme: dark) { .final { color: #1a0f0c; } }
+@media (max-width: 600px) {
+  .card { width: 138px; } .cust { width: 146px; } .strat, .back { width: 140px; }
+  .hero .title { font-size: 52px; }
+  .sites { gap: 4px; } .site { min-height: 84px; padding: 4px; }
+}
+
+</style>
+<script>
+window.__peerReady = new Promise(function (res) {
+  var srcs = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+  var i = 0;
+  (function next() {
+    if (i >= srcs.length) { res(false); return; }
+    var sc = document.createElement('script'); sc.src = srcs[i++]; sc.async = true;
+    sc.onload = function () { if (!window.Peer && window.peerjs && window.peerjs.Peer) window.Peer = window.peerjs.Peer; res(!!window.Peer); };
+    sc.onerror = next;
+    document.head.appendChild(sc);
+  })();
+});
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<noscript>这个页面需要开启 JavaScript。</noscript>
+<script>
+/* 汴京商街 · 游戏数据（规则参照《大宋百商图》及扩展《出招吧，少东家！》，卡面文字与美术均为自制） */
+(function (root) {
+  'use strict';
+
+  // ---------- 店铺 ----------
+  // base: 数字=固定收入；'dice'=掷骰点数；'tavern'=实际吃的菜数+1；'count'=已开店铺数
+  // dishes: 光顾时让客人多吃几道菜；bonus: 给哪些店每间加多少（加在被加成的店上）
+  const SHOPS = {
+    gua:  { name: '卦肆',   glyph: '卦', cost: 6, base: 'dice' },
+    cuju: { name: '蹴鞠场', glyph: '鞠', cost: 6, base: 0, dishes: 2 },
+    shu:  { name: '书坊',   glyph: '书', cost: 6, base: 3 },
+    jiu:  { name: '酒肆',   glyph: '酒', cost: 7, base: 'tavern' },
+    chou: { name: '绸缎庄', glyph: '绸', cost: 7, base: 4 },
+    wa:   { name: '瓦舍',   glyph: '瓦', cost: 8, base: 'count' },
+    ci:   { name: '瓷器铺', glyph: '瓷', cost: 9, base: 6 },
+    yin:  { name: '饮子铺', glyph: '饮', cost: 5, base: 2, bonus: { guan: 2 } },
+    shuo: { name: '说书场', glyph: '说', cost: 5, base: 2, bonus: { cha: 1, jiu: 1, yin: 1 } },
+    guan: { name: '关扑铺', glyph: '扑', cost: 5, base: 2, bonus: { gua: 2 } },
+    zhu:  { name: '珠宝铺', glyph: '珠', cost: 5, base: 2, bonus: { shuo: 1, chou: 1, ci: 1 } },
+    cha:  { name: '茶坊',   glyph: '茶', cost: 5, base: 2, bonus: { shu: 2 } },
+  };
+  const SHOP_TYPES = Object.keys(SHOPS);
+  const SHOP_COPIES = 3;
+
+  function shopBaseText(t) {
+    const s = SHOPS[t];
+    if (s.base === 'dice') return '掷骰点数';
+    if (s.base === 'tavern') return '吃的菜数+1';
+    if (s.base === 'count') return '已开店数';
+    if (s.dishes) return '客人多吃' + s.dishes + '道';
+    return String(s.base);
+  }
+  function shopBonusText(t) {
+    const b = SHOPS[t].bonus;
+    if (!b) return '';
+    return Object.keys(b).map(k => SHOPS[k].name + '+' + b[k]).join('、');
+  }
+
+  // ---------- 菜单 ----------
+  const MENU = {
+    1: { name: '一品', cost: 9, income: 2, dice: true },
+    2: { name: '二品', cost: 6, income: 3 },
+    3: { name: '三品', cost: 3, income: 2 },
+    4: { name: '四品', cost: 0, income: 1 },
+  };
+  const MENU_TOTAL = { 1: 14, 2: 14, 3: 16, 4: 32 }; // 共 76 张（各品级张数为估计值）
+  const DISHES = {
+    1: ['山海兜', '蟹黄兜子', '群仙羹', '鳆鱼羹', '假熊掌', '洞庭蟹'],
+    2: ['蟹酿橙', '羊肉签', '鱼脍', '拨霞供', '乳炊羊', '莲房鱼包', '炙獐'],
+    3: ['鹌子羹', '炒蛤蜊', '蜜煎果', '三脆羹', '煎鱼', '炙猪皮', '五味杏酪'],
+    4: ['炊饼', '馒头', '汤饼', '胡饼', '素面', '粟米粥', '蒸饼', '菜羹'],
+  };
+
+  // ---------- 事件 ----------
+  // neg: 对个人的负面效果，可被镇店之宝挡；serve: 持续事件在招待时生效
+  const EVENTS = {
+    qinjian:  { name: '勤俭养德', type: 'ongoing', neg: true,  serve: true, text: '所有客人少吃 1 道菜' },
+    yingji:   { name: '应季',     type: 'ongoing', neg: false, text: '所有客人多吃 1 道菜' },
+    danji:    { name: '淡季',     type: 'ongoing', neg: true,  serve: true, text: '每种店只有 1 间有基本收入，同类其他店只算联动加成' },
+    tongsou:  { name: '童叟无欺', type: 'ongoing', neg: true,  serve: true, text: '每间店的收入 -1' },
+    dengcai:  { name: '张灯结彩', type: 'ongoing', neg: false, text: '客人队列保持 6 位' },
+    yinzhuang:{ name: '银装素裹', type: 'ongoing', neg: false, text: '客人队列只留 2 位' },
+    cijiu:    { name: '辞旧迎新', type: 'instant', neg: false, text: '客人牌全部洗回，重新翻 4 位客人' },
+    kejuan:   { name: '苛捐杂税', type: 'instant', neg: true,  text: '每人每间已开的店交 2 钱' },
+    wugu:     { name: '五谷丰登', type: 'instant', neg: true,  text: '每人拿 2 张四品菜放进后厨' },
+    // 加料
+    shuda:    { name: '树大招风', type: 'instant', neg: true,  extra: true, text: '钱最多的人交 5 钱（只提示是谁）' },
+    wujia:    { name: '物价飞涨', type: 'ongoing', neg: true,  extra: true, text: '菜单买价、清理费、建造费都 +1' },
+    menke:    { name: '门可罗雀', type: 'ongoing', neg: true,  serve: true, extra: true, text: '客人不逛店，只吃菜' },
+  };
+  const BASE_EVENTS = ['qinjian', 'yingji', 'danji', 'tongsou', 'dengcai', 'yinzhuang', 'cijiu', 'kejuan', 'wugu'];
+  const EXTRA_EVENTS = ['shuda', 'wujia', 'menke'];
+
+  // ---------- 商术牌 ----------
+  // when: main=自己回合招待前打出；serve=招待时一起用；react=别人触发时弹窗
+  // pick: 打出时需要的选择
+  const STRATS = {
+    xingshan: { name: '行善布施', n: 8, when: 'main', pick: 'kitchen12', text: '从后厨移除 1–2 张菜单，放回供应区' },
+    tuichen:  { name: '推陈出新', n: 4, when: 'main', text: '拿 2 张三品菜单放进后厨' },
+    zhaopai:  { name: '招牌菜',   n: 4, when: 'main', pick: 'zhaopai', text: '拿 1 张一品菜放在雅阁最上面，再从后厨退回 3 张三品，或 1 张二品加 1 张三品；用完移出游戏' },
+    tiaosan:  { name: '挑三拣四', n: 4, when: 'main', pick: 'area', text: '把客人队列或店铺展示区洗回牌堆，重新翻' },
+    zhendian: { name: '镇店之宝', n: 3, when: 'react', text: '替你挡一次事件或商术牌的负面效果' },
+    youbei:   { name: '有备无患', n: 2, when: 'main', text: '把后厨的菜单全部洗回雅阁' },
+    caiyuan:  { name: '财源广进', n: 2, when: 'main', text: '拿 5 钱' },
+    youqiu:   { name: '有求必应', n: 2, when: 'main', text: '拿 1 钱' },
+    xiaozai:  { name: '消灾解厄', n: 2, when: 'main', text: '从客人牌堆翻到下一张事件，替换当前事件并结算' },
+    daxian:   { name: '大献殷勤', n: 2, when: 'serve', text: '这次的客人多吃 2 道菜' },
+    kaiyuan:  { name: '开源',     n: 2, when: 'main', neg: true, text: '其他每位玩家给你 2 钱' },
+    tiaodeng: { name: '挑灯夜战', n: 2, when: 'main', text: '这回合买菜单、清地基、建店可以做多次，合计不超过 3 次' },
+    qinli:    { name: '亲力亲为', n: 1, when: 'main', text: '这次清理费全免' },
+    zili:     { name: '自力更生', n: 1, when: 'main', text: '这次建造费全免' },
+    touliang: { name: '偷梁换柱', n: 1, when: 'main', neg: true, pick: 'swap', text: '用你一间已开的店和别人一间已开的店互换' },
+    liying:   { name: '里应外合', n: 1, when: 'react', neg: true, text: '在前一位玩家开始前插队，你先行动且不用付出价' },
+    zaoyao:   { name: '造谣生事', n: 1, when: 'main', neg: true, pick: 'type', text: '指定一种店，所有人都拆掉一间，退还建造费' },
+    dazhang:  { name: '大张旗鼓', n: 6, when: 'serve', text: '这次客人额外光顾两种店' },
+    // 加料：群体负面
+    yajia:    { name: '恶意压价', n: 1, when: 'main', neg: true, extra: true, pick: 'type', text: '指定一种店，到你下回合前，其他人这种店没有收入' },
+    hongtai:  { name: '哄抬地价', n: 1, when: 'main', neg: true, extra: true, text: '到你下回合前，其他人清理费 +3' },
+    bagong:   { name: '工匠罢工', n: 1, when: 'main', neg: true, extra: true, text: '到你下回合前，其他人不能建店' },
+    duanhuo:  { name: '菜贩断货', n: 1, when: 'main', neg: true, extra: true, text: '到你下回合前，其他人不能买菜单' },
+    xiaojin:  { name: '宵禁',     n: 1, when: 'main', neg: true, extra: true, text: '到你下回合前，其他人招待时最多光顾 2 种店' },
+  };
+  const EXTRA_STRATS = ['yajia', 'hongtai', 'bagong', 'duanhuo', 'xiaojin'];
+  const DAZHANG_PAIRS = [['cha', 'gua'], ['shu', 'cuju'], ['ci', 'yin'], ['wa', 'guan'], ['zhu', 'jiu'], ['chou', 'shuo']];
+
+  const SITE_FEES = [0, 2, 3, 4, 7, 8, 9, 10];
+  const BID_VALUES = [1, 2, 3, 4, 5];
+
+  // ---------- 客人（固定一副，72 张） ----------
+  const CUSTOMER_NAMES = ['书生', '举人', '货郎', '员外', '娘子', '郎中', '镖师', '船夫', '厨娘', '绣娘', '樵夫', '渔翁',
+    '衙役', '画师', '僧人', '道士', '媒婆', '小厮', '丫鬟', '公子', '商贾', '学究', '乐师', '茶客',
+    '农夫', '织工', '老妪', '孩童', '秀才', '武官', '驿卒', '牙人', '脚夫', '香客', '琴师', '铁匠'];
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function genCustomers() {
+    const rnd = mulberry32(20231129);
+    const dishList = [];
+    for (let i = 0; i < 26; i++) dishList.push(2);
+    for (let i = 0; i < 28; i++) dishList.push(3);
+    for (let i = 0; i < 18; i++) dishList.push(4);
+    for (let i = dishList.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [dishList[i], dishList[j]] = [dishList[j], dishList[i]]; }
+    const use = {}; SHOP_TYPES.forEach(t => (use[t] = 0));
+    const out = [];
+    for (let i = 0; i < 72; i++) {
+      const dishes = dishList[i];
+      const range = dishes === 2 ? [3, 5] : dishes === 3 ? [2, 4] : [2, 3];
+      const k = range[0] + Math.floor(rnd() * (range[1] - range[0] + 1));
+      const pool = SHOP_TYPES.slice();
+      const picked = [];
+      while (picked.length < k) {
+        const weights = pool.map(t => 1 / (1 + use[t]) ** 2);
+        const sum = weights.reduce((a, b) => a + b, 0);
+        let r = rnd() * sum, idx = 0;
+        while (r > weights[idx]) { r -= weights[idx]; idx++; }
+        const t = pool.splice(Math.min(idx, pool.length - 1), 1)[0];
+        picked.push(t); use[t]++;
+      }
+      picked.sort((a, b) => SHOP_TYPES.indexOf(a) - SHOP_TYPES.indexOf(b));
+      out.push({ name: CUSTOMER_NAMES[i % CUSTOMER_NAMES.length], dishes, shops: picked });
+    }
+    return out;
+  }
+  const CUSTOMERS = genCustomers();
+
+  const DATA = {
+    SHOPS, SHOP_TYPES, SHOP_COPIES, shopBaseText, shopBonusText,
+    MENU, MENU_TOTAL, DISHES,
+    EVENTS, BASE_EVENTS, EXTRA_EVENTS,
+    STRATS, EXTRA_STRATS, DAZHANG_PAIRS,
+    SITE_FEES, BID_VALUES, CUSTOMERS, mulberry32,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = DATA;
+  else root.DSData = DATA;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* 汴京商街 · 规则引擎（纯数据，房主一端运行） */
+(function (root) {
+  'use strict';
+  const D = (typeof module !== 'undefined' && module.exports) ? require('./data.js') : root.DSData;
+  const { SHOPS, SHOP_TYPES, MENU, EVENTS, STRATS, SITE_FEES, BID_VALUES } = D;
+
+  // ---------- 小工具 ----------
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function shuffle(arr, rng) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+  function fail(msg) { const e = new Error(msg); e.rule = true; throw e; }
+  const menuRank = id => +id[1];
+  const shopType = id => id.split('-')[1];
+  const custOf = id => D.CUSTOMERS[+id.split('-')[1]];
+  const evKey = id => id.slice(2);
+  const stratKey = id => id.split('-')[1];
+  function dishName(id) { const r = menuRank(id), n = +id.split('-')[1]; const l = D.DISHES[r]; return l[n % l.length]; }
+  function stratName(id) {
+    const k = stratKey(id);
+    if (k === 'dazhang') { const pr = D.DAZHANG_PAIRS[+id.split('-')[2] % 6]; return '大张旗鼓·' + SHOPS[pr[0]].glyph + SHOPS[pr[1]].glyph; }
+    return STRATS[k].name;
+  }
+  function dazhangPair(id) { return D.DAZHANG_PAIRS[+id.split('-')[2] % 6]; }
+  function roll(ctx) { return 1 + Math.floor(ctx.rng() * 6); }
+
+  const DEFAULT_CFG = {
+    mode: 'exp', hideMoney: true, showIncome: true, winShops: 8, winMoney: 80,
+    extraStrats: { yajia: true, hongtai: true, bagong: true, duanhuo: true, xiaojin: true },
+    extraEvents: { shuda: true, wujia: true, menke: true },
+    golden4: true, tuichenRank: 3,
+  };
+
+  function pname(s, p) { return s.players[p] ? s.players[p].name : '?'; }
+  function log(s, text, priv) {
+    s.seq = (s.seq || 0) + 1;
+    const e = { i: s.seq, text };
+    if (priv !== undefined) e.p = priv;
+    s.log.push(e);
+    if (s.log.length > 120) s.log.splice(0, s.log.length - 120);
+  }
+  function hasCard(s, p, key) { return s.players[p].hand.some(id => stratKey(id) === key); }
+  function discardCard(s, p, key) {
+    const P = s.players[p]; const i = P.hand.findIndex(id => stratKey(id) === key);
+    if (i < 0) return false;
+    s.stratDiscard.push(P.hand.splice(i, 1)[0]);
+    return true;
+  }
+  function builtCount(P, type) { return P.sites.filter(x => x.card && x.built && (!type || shopType(x.card) === type)).length; }
+  function menuInv(P) { return P.room.concat(P.kitchen).reduce((a, id) => a + MENU[menuRank(id)].cost, 0); }
+  function shopInv(P) { return P.sites.filter(x => x.card && x.built).reduce((a, x) => a + SHOPS[shopType(x.card)].cost, 0); }
+  function pay(s, p, amt) { const P = s.players[p]; const a = Math.max(0, Math.min(P.money, amt)); P.money -= a; return a; }
+
+  // ---------- 价格与限制（界面也会调用，只用公开信息） ----------
+  function activeOngoing(s) { return s.active && EVENTS[s.active] && EVENTS[s.active].type === 'ongoing' ? s.active : null; }
+  function effOn(s, p, kind) { return (s.effects || []).filter(e => e.kind === kind && e.by !== p && !e.exempt.includes(p)); }
+  function inflation(s) { return activeOngoing(s) === 'wujia' ? 1 : 0; }
+  function menuPrice(s, p, rank, golden) { return MENU[rank].cost + (golden ? 0 : inflation(s)); }
+  function vacantSite(s, p) { return s.players[p].sites.findIndex(x => !x.card); }
+  function cleanFee(s, p, site, golden) {
+    if (s.turn && s.turn.freeClean) return 0;
+    return SITE_FEES[site] + (golden ? 0 : inflation(s)) + (effOn(s, p, 'hongtai').length ? 3 : 0);
+  }
+  function buildCost(s, p, site, golden) {
+    if (s.turn && s.turn.freeBuild) return 0;
+    const c = s.players[p].sites[site].card;
+    return SHOPS[shopType(c)].cost + (golden ? 0 : inflation(s));
+  }
+  function buyLimitOk(s, kind) {
+    const b = s.turn.buys;
+    if (s.mode === 'base') {
+      if (kind === 'build') return true;
+      return b.menu + b.clean < 1;
+    }
+    if (s.turn.multi) return b.menu + b.clean + b.build < 3;
+    return b[kind] < 1;
+  }
+  function qTarget(s) { const a = activeOngoing(s); return a === 'dengcai' ? 6 : a === 'yinzhuang' ? 2 : 4; }
+
+  // ---------- 开局 ----------
+  function createGame(names, cfgIn, ctx) {
+    const cfg = Object.assign(clone(DEFAULT_CFG), cfgIn || {});
+    const n = names.length;
+    if (n < 2 || n > 4) fail('需要 2–4 位玩家');
+    const rng = ctx.rng;
+    const s = {
+      v: 1, cfg, mode: cfg.mode, phase: 'setup', round: 0, seq: 0,
+      players: [], tokens: [], order: [], bidOrder: [], auction: null, turnIdx: 0, turn: null,
+      supply: { 1: [], 2: [], 3: [], 4: [] }, shopDeck: [], shopDisplay: [],
+      custDeck: [], queue: [], custDiscard: [], board: [], active: null,
+      stratDeck: [], stratDiscard: [], removed: [], effects: [], pending: null, steps: [],
+      finalRound: false, result: null, log: [], lastServe: null, undo: [], liyingAsked: {}, liyingFree: {},
+    };
+    for (const r of [1, 2, 3, 4]) for (let i = 0; i < D.MENU_TOTAL[r]; i++) s.supply[r].push('m' + r + '-' + i);
+    names.forEach((name, i) => {
+      const room = [];
+      for (let k = 0; k < 6; k++) room.push(s.supply[4].pop());
+      for (let k = 0; k < 2; k++) room.push(s.supply[3].pop());
+      shuffle(room, rng);
+      s.players.push({
+        name: String(name).slice(0, 12), money: cfg.mode === 'exp' ? 10 : 5 + i,
+        room, kitchen: [], hand: [], sites: SITE_FEES.map(() => ({ card: null, built: false })),
+      });
+    });
+    for (const t of SHOP_TYPES) for (let k = 0; k < D.SHOP_COPIES; k++) s.shopDeck.push('s-' + t + '-' + k);
+    shuffle(s.shopDeck, rng);
+    refillShops(s);
+    const deck = D.CUSTOMERS.map((c, i) => 'c-' + i);
+    D.BASE_EVENTS.forEach(k => deck.push('e-' + k));
+    D.EXTRA_EVENTS.forEach(k => { if (cfg.extraEvents[k]) deck.push('e-' + k); });
+    shuffle(deck, rng);
+    const aside = [];
+    while (s.queue.length < 4) { const id = deck.shift(); if (id[0] === 'e') aside.push(id); else s.queue.push({ id, coins: 0 }); }
+    s.custDeck = shuffle(deck.concat(aside), rng);
+    if (cfg.mode === 'exp') {
+      for (const k of Object.keys(STRATS)) {
+        if (STRATS[k].extra && !cfg.extraStrats[k]) continue;
+        let cnt = STRATS[k].n;
+        if (k === 'zhendian' && cfg.golden4) cnt += 1;
+        for (let i = 0; i < cnt; i++) s.stratDeck.push('x-' + k + '-' + i);
+      }
+      shuffle(s.stratDeck, rng);
+    }
+    s.tokens = (n === 2 ? [0, 1, 1, 0] : names.map((_, i) => i)).map(p => ({ p }));
+    s.order = s.tokens.map((_, i) => i);
+    log(s, '开局！' + s.players.map(P => P.name).join('、') + (cfg.mode === 'exp' ? '（原版加扩展）' : '（原版）'));
+    s.steps.push({ op: 'newRound' });
+    run(s, ctx);
+    return s;
+  }
+
+  function refillShops(s) { while (s.shopDisplay.length < 4 && s.shopDeck.length) s.shopDisplay.push(s.shopDeck.shift()); }
+  function drawStrat(s, ctx) {
+    if (!s.stratDeck.length && s.stratDiscard.length) { s.stratDeck = shuffle(s.stratDiscard, ctx.rng); s.stratDiscard = []; }
+    return s.stratDeck.shift();
+  }
+  function trimQueue(s) {
+    const t = qTarget(s);
+    while (s.queue.length > t) { const q = s.queue.shift(); s.custDiscard.push(q.id); }
+  }
+
+  // ---------- 步骤机 ----------
+  const STEP = {
+    newRound(s, st, ctx) {
+      s.round++;
+      s.liyingAsked = {}; s.liyingFree = {};
+      if (s.mode === 'exp') {
+        const k = s.tokens.length;
+        const cards = [];
+        for (let i = 0; i < k; i++) { const id = drawStrat(s, ctx); if (id) cards.push({ id, up: i < 2 }); }
+        s.bidOrder = s.round === 1 ? s.tokens.map((_, i) => i) : s.order.slice().reverse();
+        s.auction = { cards, bids: {}, passSeq: 0, at: 0 };
+        s.phase = 'auction'; s.turn = null;
+        log(s, '第 ' + s.round + ' 轮：竞拍开始');
+      } else {
+        s.order = s.tokens.map((_, i) => i); s.turnIdx = 0; s.phase = 'action';
+        log(s, '第 ' + s.round + ' 轮');
+        s.steps.unshift({ op: 'preTurn' });
+      }
+    },
+    preTurn(s) {
+      if (s.turnIdx >= s.order.length) { s.steps.unshift({ op: 'endRound' }); return; }
+      const X = s.order[s.turnIdx];
+      if (s.mode === 'exp' && s.turnIdx + 1 < s.order.length) {
+        const Y = s.order[s.turnIdx + 1];
+        const px = s.tokens[X].p, py = s.tokens[Y].p;
+        const key = X + '>' + Y;
+        if (px !== py && hasCard(s, py, 'liying') && !s.liyingAsked[key]) {
+          s.liyingAsked[key] = true;
+          s.pending = { kind: 'liying', p: py, tokX: X, tokY: Y };
+          return;
+        }
+      }
+      s.steps.unshift({ op: 'startTurn' });
+    },
+    startTurn(s) {
+      const tok = s.order[s.turnIdx]; const p = s.tokens[tok].p;
+      s.effects = s.effects.filter(e => e.by !== p);
+      s.turn = {
+        tok, p, step: s.mode === 'exp' ? 'take' : 'main',
+        buys: { menu: 0, clean: 0, build: 0, remove: 0 },
+        multi: false, freeClean: false, freeBuild: false, freeBid: !!s.liyingFree[tok],
+      };
+      s.undo = [];
+      log(s, '轮到 ' + pname(s, p));
+    },
+    endTurn(s, st, ctx) {
+      const P = s.players[s.turn.p];
+      if (s.mode === 'exp' && P.room.length === 0 && P.kitchen.length) {
+        P.room = shuffle(P.kitchen, ctx.rng); P.kitchen = [];
+        log(s, pname(s, s.turn.p) + ' 的雅阁空了，把后厨洗回雅阁');
+      }
+      checkWin(s);
+      if (s.phase === 'over') return;
+      s.turn = null; s.undo = []; s.turnIdx++;
+      s.steps.unshift({ op: 'preTurn' });
+    },
+    endRound(s) {
+      if (s.mode === 'exp' && s.finalRound) { finish(s); return; }
+      s.steps.unshift({ op: 'newRound' });
+    },
+    refill(s, st, ctx) {
+      trimQueue(s);
+      const target = qTarget(s);
+      let reshuffled = false;
+      while (s.queue.length < target) {
+        if (!s.custDeck.length) {
+          if (!s.custDiscard.length || reshuffled) break;
+          s.custDeck = shuffle(s.custDiscard, ctx.rng); s.custDiscard = []; reshuffled = true;
+          log(s, '客人牌堆用完，弃牌洗成新牌堆');
+        }
+        const id = s.custDeck.shift();
+        if (id[0] === 'e') { s.board.push(id); s.steps.unshift({ op: 'event', key: evKey(id) }, { op: 'refill' }); return; }
+        s.queue.push({ id, coins: 0 });
+      }
+    },
+    event(s, st, ctx) {
+      const key = st.key, ev = EVENTS[key];
+      s.active = key;
+      log(s, '翻出事件「' + ev.name + '」：' + ev.text);
+      trimQueue(s);
+      if (key === 'cijiu') {
+        const all = s.custDeck.concat(s.queue.map(q => q.id), s.custDiscard, s.board.filter(id => id !== 'e-cijiu'));
+        s.custDeck = shuffle(all, ctx.rng).concat(['e-cijiu']);
+        s.queue = []; s.custDiscard = []; s.board = []; s.active = null;
+      } else if (key === 'kejuan') {
+        const targets = s.players.map((P, i) => i).filter(i => builtCount(s.players[i]) > 0);
+        s.steps.unshift({ op: 'askGolden', effect: { kind: 'kejuan' }, targets });
+      } else if (key === 'wugu') {
+        s.steps.unshift({ op: 'askGolden', effect: { kind: 'wugu' }, targets: s.players.map((P, i) => i) });
+      } else if (key === 'shuda') {
+        const max = Math.max(...s.players.map(P => P.money));
+        const targets = s.players.map((P, i) => i).filter(i => s.players[i].money === max && max > 0);
+        if (targets.length) {
+          log(s, '钱最多的是：' + targets.map(i => pname(s, i)).join('、'));
+          s.steps.unshift({ op: 'askGolden', effect: { kind: 'shuda', targets }, targets });
+        }
+      }
+    },
+    askGolden(s, st) {
+      const holders = st.targets.filter(t => hasCard(s, t, 'zhendian'));
+      if (!holders.length) { s.steps.unshift({ op: 'apply', effect: st.effect, blocked: [] }); return; }
+      s.pending = { kind: 'golden', ask: holders, answers: {}, effect: st.effect, targets: st.targets };
+    },
+    apply(s, st, ctx) { applyEffect(s, st.effect, st.blocked, ctx); },
+  };
+
+  function run(s, ctx) {
+    let guard = 0;
+    while (!s.pending && s.steps.length && s.phase !== 'over') {
+      if (++guard > 2000) throw new Error('step loop');
+      const st = s.steps.shift();
+      STEP[st.op](s, st, ctx);
+    }
+    if (s.phase !== 'over') checkWin(s);
+  }
+
+  function applyEffect(s, e, blocked, ctx) {
+    const ok = p => !blocked.includes(p);
+    if (blocked.length) log(s, blocked.map(p => pname(s, p)).join('、') + ' 用「镇店之宝」挡掉了');
+    switch (e.kind) {
+      case 'kejuan':
+        s.players.forEach((P, i) => { if (ok(i) && builtCount(P)) { const a = pay(s, i, 2 * builtCount(P)); log(s, pname(s, i) + ' 交税 ' + a + ' 钱'); } });
+        break;
+      case 'wugu':
+        s.players.forEach((P, i) => { if (!ok(i)) return; let k = 0; while (k < 2 && s.supply[4].length) { P.kitchen.push(s.supply[4].pop()); k++; } });
+        break;
+      case 'shuda':
+        e.targets.forEach(i => { if (ok(i)) { const a = pay(s, i, 5); log(s, pname(s, i) + ' 交了 ' + a + ' 钱'); } });
+        break;
+      case 'kaiyuan':
+        s.players.forEach((P, i) => { if (i === e.by || !ok(i)) return; const a = pay(s, i, 2); s.players[e.by].money += a; });
+        log(s, '「开源」结算完毕');
+        break;
+      case 'touliang': {
+        if (!ok(e.target)) break;
+        const A = s.players[e.by].sites[e.mySite], B = s.players[e.target].sites[e.theirSite];
+        const t = A.card; A.card = B.card; B.card = t;
+        log(s, pname(s, e.by) + ' 用' + SHOPS[shopType(B.card)].name + '换走了 ' + pname(s, e.target) + ' 的' + SHOPS[shopType(A.card)].name);
+        break;
+      }
+      case 'zaoyao':
+        s.players.forEach((P, i) => {
+          if (i !== e.by && !ok(i)) return;
+          const idx = P.sites.map((x, k) => k).reverse().find(k => P.sites[k].card && P.sites[k].built && shopType(P.sites[k].card) === e.type);
+          if (idx === undefined) return;
+          P.sites[idx].built = false; P.money += SHOPS[e.type].cost;
+          log(s, pname(s, i) + ' 拆了一间' + SHOPS[e.type].name + '，退回 ' + SHOPS[e.type].cost + ' 钱');
+        });
+        break;
+      case 'yajia': case 'hongtai': case 'bagong': case 'duanhuo': case 'xiaojin':
+        s.effects.push({ kind: e.kind, by: e.by, type: e.type || null, exempt: blocked.slice() });
+        break;
+      case 'liying': {
+        if (!ok(s.tokens[e.tokX].p)) break;
+        const i = s.order.indexOf(e.tokX), j = s.order.indexOf(e.tokY);
+        if (i >= 0 && j >= 0) { s.order[i] = e.tokY; s.order[j] = e.tokX; s.liyingFree[e.tokY] = true; }
+        log(s, pname(s, s.tokens[e.tokY].p) + ' 用「里应外合」插到了前面');
+        break;
+      }
+    }
+  }
+
+  function checkWin(s) {
+    if (s.phase === 'over' || s.phase === 'setup') return;
+    const met = s.players.map((P, i) => i).filter(i => builtCount(s.players[i]) >= s.cfg.winShops && s.players[i].money >= s.cfg.winMoney);
+    if (!met.length) return;
+    if (s.mode === 'exp') {
+      if (!s.finalRound) { s.finalRound = true; log(s, met.map(i => pname(s, i)).join('、') + ' 达成目标！本轮结束后终局'); }
+    } else finish(s, met[0]);
+  }
+
+  function finish(s, baseWinner) {
+    s.phase = 'over'; s.turn = null; s.pending = null; s.steps = [];
+    const rows = s.players.map((P, i) => ({ p: i, money: P.money, built: builtCount(P), menuInv: menuInv(P), shopInv: shopInv(P) }));
+    const qualified = r => r.built >= s.cfg.winShops;
+    rows.sort((a, b) => {
+      if (s.mode === 'base') { if (a.p === baseWinner) return -1; if (b.p === baseWinner) return 1; }
+      return (qualified(b) - qualified(a)) || (b.money - a.money) || (b.menuInv - a.menuInv) || (b.shopInv - a.shopInv);
+    });
+    s.result = { winner: rows[0].p, ranking: rows };
+    log(s, '终局！' + pname(s, rows[0].p) + ' 成为汴京头号商人');
+  }
+
+  // ---------- 招待计算（真实招待和界面预览共用） ----------
+  function serveCalc(s, p, cust, use, ev) {
+    const P = s.players[p];
+    let visit = cust.shops.slice();
+    use.filter(id => stratKey(id) === 'dazhang').forEach(id => dazhangPair(id).forEach(t => { if (!visit.includes(t)) visit.push(t); }));
+    if (ev === 'menke') visit = [];
+    const blockedTypes = new Set(effOn(s, p, 'yajia').map(e => e.type));
+    const owned = t => P.sites.filter(x => x.card && x.built && shopType(x.card) === t);
+    let limited = false;
+    if (effOn(s, p, 'xiaojin').length && visit.length > 2) {
+      const est = t => { const n = owned(t).length; if (!n || blockedTypes.has(t)) return 0; const b = SHOPS[t].base; return n * (typeof b === 'number' ? b : 3) + (SHOPS[t].dishes ? n * 3 : 0); };
+      visit = visit.slice().sort((x, y) => est(y) - est(x)).slice(0, 2);
+      limited = true;
+    }
+    let dishes = cust.dishes + (ev === 'yingji' ? 1 : 0) - (ev === 'qinjian' ? 1 : 0);
+    dishes += 2 * use.filter(id => stratKey(id) === 'daxian').length;
+    if (visit.includes('cuju') && !blockedTypes.has('cuju')) {
+      let c = owned('cuju').length; if (ev === 'danji') c = Math.min(c, 1);
+      dishes += SHOPS.cuju.dishes * c;
+    }
+    dishes = Math.max(0, dishes);
+    function shopLines(flippedLen, rollFn) {
+      const lines = [];
+      const builtAll = builtCount(P);
+      for (const t of visit) {
+        owned(t).forEach((x, k) => {
+          const def = SHOPS[t];
+          let base = 0, rollV;
+          if (def.base === 'dice') { rollV = rollFn(); base = rollV || 0; }
+          else if (def.base === 'tavern') base = flippedLen + 1;
+          else if (def.base === 'count') base = builtAll;
+          else base = def.base;
+          if (ev === 'danji' && k > 0) base = 0;
+          let bonus = 0;
+          for (const src of SHOP_TYPES) { const b = SHOPS[src].bonus; if (b && b[t]) bonus += b[t] * builtCount(P, src); }
+          let inc = base + bonus;
+          if (ev === 'tongsou') inc = Math.max(0, inc - 1);
+          if (blockedTypes.has(t)) inc = 0;
+          lines.push({ type: t, base, bonus, inc, roll: rollV, dice: def.base === 'dice' && !(ev === 'danji' && k > 0), blocked: blockedTypes.has(t) });
+        });
+      }
+      return lines;
+    }
+    return { visit, dishes, shopLines, limited };
+  }
+  // 界面预览：不翻牌、不掷骰（骰子按 0 算，标记 dice）
+  function previewServe(v, p, qi, use, golden) {
+    const q = v.queue[qi]; if (!q) return null;
+    let ev = activeOngoing(v);
+    if (ev && EVENTS[ev].serve && golden) ev = null;
+    const calc = serveCalc(v, p, custOf(q.id), use || [], ev);
+    const room = v.players[p].roomCount;
+    const eat = v.mode === 'exp' ? Math.min(calc.dishes, room) : calc.dishes;
+    return { visit: calc.visit, dishes: calc.dishes, eat, lines: calc.shopLines(eat, () => null), waiting: q.coins, skip: qi, limited: calc.limited, ev };
+  }
+
+  // ---------- 玩家操作 ----------
+  function needMain(s, p) {
+    if (s.phase !== 'action' || !s.turn || s.turn.p !== p) fail('还没轮到你');
+    if (s.pending) fail('请先等其他玩家响应');
+    if (s.turn.step === 'take') fail('先拿一张商术牌');
+    if (s.turn.step !== 'main') fail('这回合已经结束了');
+  }
+  function snapshot(s, s0) {
+    const copy = Object.assign({}, s0); delete copy.undo;
+    s.undo = (s0.undo || []).concat([JSON.stringify(copy)]).slice(-12);
+  }
+  function useGolden(s, p, flag) {
+    if (!flag) return false;
+    if (!discardCard(s, p, 'zhendian')) fail('你手上没有镇店之宝');
+    log(s, pname(s, p) + ' 用「镇店之宝」挡掉了「' + EVENTS[s.active].name + '」');
+    return true;
+  }
+
+  const ACT = {
+    bid(s, p, a) {
+      if (s.phase !== 'auction' || s.pending) fail('现在不是出价时间');
+      const tok = s.bidOrder[s.auction.at];
+      if (s.tokens[tok].p !== p) fail('还没轮到你出价');
+      if (a.pass) {
+        s.auction.bids[tok] = { pass: s.auction.passSeq++ };
+        log(s, pname(s, p) + ' 弃拍');
+      } else {
+        const v = +a.v;
+        if (!BID_VALUES.includes(v)) fail('出价只能是 1–5');
+        if (Object.values(s.auction.bids).some(b => b.v === v)) fail('这一格已经有人了');
+        if (v > s.players[p].money) fail('出价不能超过你手上的钱');
+        s.auction.bids[tok] = { v };
+        log(s, pname(s, p) + ' 出价 ' + v);
+      }
+      s.auction.at++;
+      if (s.auction.at >= s.bidOrder.length) {
+        s.auction.cards.forEach(c => (c.up = true));
+        const toks = s.bidOrder.slice();
+        const bidders = toks.filter(t => s.auction.bids[t].v).sort((x, y) => s.auction.bids[y].v - s.auction.bids[x].v);
+        const passers = toks.filter(t => !s.auction.bids[t].v).sort((x, y) => s.auction.bids[x].pass - s.auction.bids[y].pass);
+        s.order = bidders.concat(passers); s.turnIdx = 0; s.phase = 'action';
+        log(s, '暗牌翻开，行动顺序：' + s.order.map(t => pname(s, s.tokens[t].p)).join(' → '));
+        s.steps.push({ op: 'preTurn' });
+      }
+    },
+    take(s, p, a) {
+      if (s.phase !== 'action' || !s.turn || s.turn.p !== p || s.turn.step !== 'take') fail('现在不能拿牌');
+      const i = s.auction.cards.findIndex(c => c.id === a.id);
+      if (i < 0) fail('这张牌已经被拿走了');
+      const b = s.auction.bids[s.turn.tok];
+      const amt = b && b.v && !s.turn.freeBid ? pay(s, p, b.v) : 0;
+      const id = s.auction.cards.splice(i, 1)[0].id;
+      s.players[p].hand.push(id);
+      s.turn.step = 'main';
+      log(s, pname(s, p) + (amt ? ' 付 ' + amt + ' 钱' : '') + ' 拿了「' + stratName(id) + '」');
+    },
+    buyMenu(s, p, a, ctx, s0) {
+      needMain(s, p);
+      const r = +a.rank;
+      const allowed = s.mode === 'exp' ? [2, 3] : [1, 2, 3];
+      if (!allowed.includes(r)) fail('这一品不能买');
+      if (!buyLimitOk(s, 'menu')) fail(s.mode === 'base' ? '这回合已经买过牌了' : '这回合已经买过菜单了');
+      if (effOn(s, p, 'duanhuo').length) fail('「菜贩断货」：现在不能买菜单');
+      if (!s.supply[r].length) fail('这一品卖完了');
+      snapshot(s, s0);
+      const golden = a.golden && activeOngoing(s) === 'wujia' ? useGolden(s, p, true) : false;
+      const price = menuPrice(s, p, r, golden);
+      if (s.players[p].money < price) fail('钱不够');
+      s.players[p].money -= price;
+      const id = s.supply[r].pop();
+      s.players[p].kitchen.push(id);
+      s.turn.buys.menu++;
+      log(s, pname(s, p) + ' 买了' + MENU[r].name + '「' + dishName(id) + '」');
+    },
+    clean(s, p, a, ctx, s0) {
+      needMain(s, p);
+      if (!buyLimitOk(s, 'clean')) fail(s.mode === 'base' ? '这回合已经买过牌了' : '这回合已经清过地基了');
+      if (!s.shopDisplay.includes(a.shop)) fail('这张店铺牌不在展示区');
+      let site;
+      if (s.mode === 'exp') site = vacantSite(s, p);
+      else { site = +a.site; if (!(site >= 0 && site < 8) || s.players[p].sites[site].card) site = vacantSite(s, p); }
+      if (site < 0) fail('8 块地都用完了');
+      snapshot(s, s0);
+      const golden = a.golden && activeOngoing(s) === 'wujia' && !s.turn.freeClean ? useGolden(s, p, true) : false;
+      const fee = cleanFee(s, p, site, golden);
+      if (s.players[p].money < fee) fail('钱不够付清理费');
+      s.players[p].money -= fee;
+      s.turn.freeClean = false;
+      s.shopDisplay.splice(s.shopDisplay.indexOf(a.shop), 1);
+      s.players[p].sites[site] = { card: a.shop, built: false };
+      refillShops(s);
+      s.turn.buys.clean++;
+      log(s, pname(s, p) + ' 清了第 ' + (site + 1) + ' 块地（' + fee + ' 钱），放上' + SHOPS[shopType(a.shop)].name);
+    },
+    build(s, p, a, ctx, s0) {
+      needMain(s, p);
+      const site = +a.site; const x = s.players[p].sites[site];
+      if (!x || !x.card || x.built) fail('这里没有可建的店铺牌');
+      if (!buyLimitOk(s, 'build')) fail('这回合已经建过店了');
+      if (effOn(s, p, 'bagong').length) fail('「工匠罢工」：现在不能建店');
+      snapshot(s, s0);
+      const golden = a.golden && activeOngoing(s) === 'wujia' && !s.turn.freeBuild ? useGolden(s, p, true) : false;
+      const cost = buildCost(s, p, site, golden);
+      if (s.players[p].money < cost) fail('钱不够建店');
+      s.players[p].money -= cost;
+      s.turn.freeBuild = false;
+      x.built = true;
+      s.turn.buys.build++;
+      log(s, pname(s, p) + ' 开了' + SHOPS[shopType(x.card)].name + '（' + cost + ' 钱）');
+    },
+    removeMenu(s, p, a, ctx, s0) {
+      needMain(s, p);
+      if (s.mode !== 'base') fail('扩展规则不能花钱去菜');
+      if (s.turn.buys.remove >= 1) fail('这回合已经去过菜了');
+      const P = s.players[p]; const i = P.kitchen.indexOf(a.id);
+      if (i < 0) fail('这张菜不在后厨');
+      if (P.room.length + P.kitchen.length <= 6) fail('菜单至少要留 6 张');
+      if (P.money < 3) fail('钱不够');
+      snapshot(s, s0);
+      P.money -= 3; P.kitchen.splice(i, 1); s.supply[menuRank(a.id)].push(a.id);
+      s.turn.buys.remove++;
+      log(s, pname(s, p) + ' 花 3 钱去掉了「' + dishName(a.id) + '」');
+    },
+    play(s, p, a, ctx, s0) {
+      needMain(s, p);
+      const P = s.players[p];
+      if (!P.hand.includes(a.id)) fail('你没有这张牌');
+      const key = stratKey(a.id), def = STRATS[key];
+      if (def.when !== 'main') fail('这张牌不能现在打');
+      const others = s.players.map((_, i) => i).filter(i => i !== p);
+      const pre = () => {
+        snapshot(s, s0);
+        P.hand.splice(P.hand.indexOf(a.id), 1);
+        if (key === 'zhaopai') s.removed.push(a.id); else s.stratDiscard.push(a.id);
+        log(s, pname(s, p) + ' 打出「' + def.name + '」');
+      };
+      const irreversible = () => { s.undo = []; };
+      switch (key) {
+        case 'xingshan': {
+          const ids = (a.ids || []).slice(0, 2);
+          if (!ids.length || ids.some(id => !P.kitchen.includes(id)) || new Set(ids).size !== ids.length) fail('请从后厨选 1–2 张菜');
+          pre();
+          ids.forEach(id => { P.kitchen.splice(P.kitchen.indexOf(id), 1); s.supply[menuRank(id)].push(id); });
+          log(s, '去掉了 ' + ids.map(dishName).join('、'));
+          break;
+        }
+        case 'tuichen': {
+          const r = s.cfg.tuichenRank || 3; pre();
+          let k = 0; while (k < 2 && s.supply[r].length) { P.kitchen.push(s.supply[r].pop()); k++; }
+          break;
+        }
+        case 'zhaopai': {
+          if (!s.supply[1].length) fail('一品菜已经没有了');
+          const k3 = P.kitchen.filter(id => menuRank(id) === 3), k2 = P.kitchen.filter(id => menuRank(id) === 2);
+          let ret;
+          if (a.ret === '333') { if (k3.length < 3) fail('后厨的三品不够 3 张'); ret = k3.slice(0, 3); }
+          else if (a.ret === '23') { if (!k2.length || !k3.length) fail('后厨要有一张二品和一张三品'); ret = [k2[0], k3[0]]; }
+          else fail('请选择退回哪几张');
+          pre();
+          ret.forEach(id => { P.kitchen.splice(P.kitchen.indexOf(id), 1); s.supply[menuRank(id)].push(id); });
+          const top = s.supply[1].pop(); P.room.unshift(top);
+          log(s, pname(s, p) + ' 把一品「' + dishName(top) + '」放在雅阁最上面');
+          break;
+        }
+        case 'tiaosan': {
+          if (a.area !== 'queue' && a.area !== 'shop') fail('请选择客人队列或店铺展示区');
+          pre(); irreversible();
+          if (a.area === 'queue') {
+            s.custDeck = shuffle(s.custDeck.concat(s.queue.map(q => q.id)), ctx.rng); s.queue = [];
+            s.steps.push({ op: 'refill' });
+          } else {
+            s.shopDeck = shuffle(s.shopDeck.concat(s.shopDisplay), ctx.rng); s.shopDisplay = []; refillShops(s);
+          }
+          break;
+        }
+        case 'youbei': pre(); irreversible(); P.room = shuffle(P.room.concat(P.kitchen), ctx.rng); P.kitchen = []; break;
+        case 'caiyuan': pre(); P.money += 5; break;
+        case 'youqiu': pre(); P.money += 1; break;
+        case 'xiaozai': {
+          pre(); irreversible();
+          const revealed = []; let found = null, reshuffled = false;
+          for (let guard = 0; guard < 200; guard++) {
+            if (!s.custDeck.length) { if (reshuffled || !s.custDiscard.length) break; s.custDeck = shuffle(s.custDiscard, ctx.rng); s.custDiscard = []; reshuffled = true; }
+            const id = s.custDeck.shift();
+            if (id[0] === 'e') { found = id; break; }
+            revealed.push(id);
+          }
+          s.custDiscard.push(...revealed);
+          if (found) { s.board.push(found); s.steps.push({ op: 'event', key: evKey(found) }, { op: 'refill' }); }
+          else log(s, '牌堆里没有事件了');
+          break;
+        }
+        case 'kaiyuan': pre(); irreversible(); s.steps.push({ op: 'askGolden', effect: { kind: 'kaiyuan', by: p }, targets: others }); break;
+        case 'tiaodeng': pre(); s.turn.multi = true; break;
+        case 'qinli': pre(); s.turn.freeClean = true; break;
+        case 'zili': pre(); s.turn.freeBuild = true; break;
+        case 'touliang': {
+          const mine = P.sites[+a.mySite], T = s.players[+a.target], theirs = T && T.sites[+a.theirSite];
+          if (!mine || !mine.built || +a.target === p || !theirs || !theirs.built) fail('请选你的一间已开的店和别人的一间已开的店');
+          pre(); irreversible();
+          s.steps.push({ op: 'askGolden', effect: { kind: 'touliang', by: p, mySite: +a.mySite, target: +a.target, theirSite: +a.theirSite }, targets: [+a.target] });
+          break;
+        }
+        case 'zaoyao': {
+          if (!SHOPS[a.type]) fail('请指定一种店');
+          pre(); irreversible();
+          const targets = others.filter(i => builtCount(s.players[i], a.type) > 0);
+          log(s, '指定：' + SHOPS[a.type].name);
+          s.steps.push({ op: 'askGolden', effect: { kind: 'zaoyao', by: p, type: a.type }, targets });
+          break;
+        }
+        case 'yajia': case 'hongtai': case 'bagong': case 'duanhuo': case 'xiaojin': {
+          if (key === 'yajia' && !SHOPS[a.type]) fail('请指定一种店');
+          pre(); irreversible();
+          if (key === 'yajia') log(s, '指定：' + SHOPS[a.type].name);
+          s.steps.push({ op: 'askGolden', effect: { kind: key, by: p, type: a.type || null }, targets: others });
+          break;
+        }
+        default: fail('这张牌不能现在打');
+      }
+    },
+    serve(s, p, a, ctx) {
+      needMain(s, p);
+      const qi = +a.qi; const q = s.queue[qi];
+      if (!q) fail('请选一位客人');
+      const P = s.players[p];
+      if (P.money < qi) fail('插队要付 ' + qi + ' 钱，钱不够');
+      const use = (a.use || []).filter((id, i, arr) => arr.indexOf(id) === i);
+      for (const id of use) { if (!P.hand.includes(id) || STRATS[stratKey(id)].when !== 'serve') fail('这张牌不能在招待时用'); }
+      let ev = activeOngoing(s);
+      if (ev && EVENTS[ev].serve && a.golden) { useGolden(s, p, true); ev = null; }
+      // 付插队钱
+      for (let j = 0; j < qi; j++) s.queue[j].coins++;
+      P.money -= qi;
+      use.forEach(id => { P.hand.splice(P.hand.indexOf(id), 1); s.stratDiscard.push(id); });
+      const cust = custOf(q.id);
+      const calc = serveCalc(s, p, cust, use, ev);
+      const visit = calc.visit, dishes = calc.dishes;
+      // 翻菜
+      const flipped = [];
+      for (let k = 0; k < dishes; k++) {
+        if (!P.room.length) {
+          if (s.mode === 'base' && P.kitchen.length) { P.room = shuffle(P.kitchen, ctx.rng); P.kitchen = []; }
+          else break;
+        }
+        flipped.push(P.room.shift());
+      }
+      const menuLines = flipped.map(id => {
+        const r = menuRank(id); const m = MENU[r];
+        if (m.dice) { const d = roll(ctx); return { id, name: dishName(id), rank: r, inc: m.income + d, roll: d }; }
+        return { id, name: dishName(id), rank: r, inc: m.income };
+      });
+      const menuInc = menuLines.reduce((x, l) => x + l.inc, 0);
+      // 店铺收入
+      const shopLines = calc.shopLines(flipped.length, () => roll(ctx));
+      const shopInc = shopLines.reduce((x, l) => x + l.inc, 0);
+      const waiting = q.coins;
+      const total = menuInc + shopInc + waiting;
+      P.money += total;
+      P.kitchen.push(...flipped);
+      s.queue.splice(qi, 1); s.custDiscard.push(q.id);
+      s.lastServe = {
+        n: (s.lastServe ? s.lastServe.n : 0) + 1, p, cust: q.id, custName: cust.name, skip: qi,
+        dishes: flipped.length, wanted: dishes, menu: menuLines, shops: shopLines, visit, waiting, total,
+        used: use.map(stratName), event: ev,
+      };
+      log(s, pname(s, p) + ' 招待了' + cust.name + (qi ? '（插队 ' + qi + ' 钱）' : '') + '，收入 ' + total + ' 钱');
+      s.turn.step = 'done'; s.undo = [];
+      s.steps.push({ op: 'refill' }, { op: 'endTurn' });
+    },
+    golden(s, p, a) {
+      const pd = s.pending;
+      if (!pd || pd.kind !== 'golden' || !pd.ask.includes(p) || p in pd.answers) fail('现在不用你回应');
+      pd.answers[p] = !!a.yes;
+      if (pd.ask.every(t => t in pd.answers)) {
+        const blocked = pd.ask.filter(t => pd.answers[t]);
+        blocked.forEach(t => discardCard(s, t, 'zhendian'));
+        s.pending = null;
+        s.steps.unshift({ op: 'apply', effect: pd.effect, blocked });
+      }
+    },
+    liying(s, p, a) {
+      const pd = s.pending;
+      if (!pd || pd.kind !== 'liying' || pd.p !== p) fail('现在不用你回应');
+      s.pending = null;
+      if (a.yes) {
+        discardCard(s, p, 'liying');
+        log(s, pname(s, p) + ' 打出「里应外合」');
+        s.steps.unshift({ op: 'askGolden', effect: { kind: 'liying', by: p, tokX: pd.tokX, tokY: pd.tokY }, targets: [s.tokens[pd.tokX].p] }, { op: 'preTurn' });
+      } else s.steps.unshift({ op: 'preTurn' });
+    },
+  };
+
+  function act(s0, p, a, ctx) {
+    if (!a || !a.t) return { error: '无效操作' };
+    if (s0.phase === 'over') return { error: '这局已经结束了' };
+    if (a.t === 'undo') {
+      if (!s0.turn || s0.turn.p !== p || !s0.undo || !s0.undo.length) return { error: '没有可以撤回的操作' };
+      const stack = s0.undo.slice(); const prev = JSON.parse(stack.pop()); prev.undo = stack;
+      prev.seq = s0.seq; prev.log = s0.log.slice(); log(prev, pname(prev, p) + ' 撤回了上一步');
+      return { state: prev };
+    }
+    const h = ACT[a.t];
+    if (!h) return { error: '未知操作' };
+    const s = clone(s0);
+    try { h(s, p, a, ctx, s0); run(s, ctx); }
+    catch (e) { if (e.rule) return { error: e.message }; throw e; }
+    return { state: s };
+  }
+
+  // ---------- 给每位玩家看的视图（隐藏信息） ----------
+  function effectText(s, e, p) {
+    const by = e.by !== undefined ? pname(s, e.by) : '';
+    switch (e.kind) {
+      case 'kejuan': return '事件「苛捐杂税」：你要按每间已开的店交 2 钱';
+      case 'wugu': return '事件「五谷丰登」：你要拿 2 张四品菜放进后厨';
+      case 'shuda': return '事件「树大招风」：你是钱最多的人，要交 5 钱';
+      case 'kaiyuan': return by + ' 打出「开源」：你要给他 2 钱';
+      case 'touliang': return by + ' 打出「偷梁换柱」：要用他的' + SHOPS[shopType(s.players[e.by].sites[e.mySite].card)].name + '换你的' + SHOPS[shopType(s.players[e.target].sites[e.theirSite].card)].name;
+      case 'zaoyao': return by + ' 打出「造谣生事」：你要拆掉一间' + SHOPS[e.type].name + '（退还建造费）';
+      case 'yajia': return by + ' 打出「恶意压价」：到他下回合前，你的' + SHOPS[e.type].name + '没有收入';
+      case 'hongtai': return by + ' 打出「哄抬地价」：到他下回合前，你的清理费 +3';
+      case 'bagong': return by + ' 打出「工匠罢工」：到他下回合前，你不能建店';
+      case 'duanhuo': return by + ' 打出「菜贩断货」：到他下回合前，你不能买菜单';
+      case 'xiaojin': return by + ' 打出「宵禁」：到他下回合前，你招待时最多光顾 2 种店';
+      case 'liying': return by + ' 打出「里应外合」：要插到你前面先行动';
+      default: return '';
+    }
+  }
+
+  function viewFor(s, p) {
+    const v = {
+      v: s.v, cfg: s.cfg, mode: s.mode, phase: s.phase, round: s.round, me: p,
+      tokens: s.tokens, order: s.order, bidOrder: s.bidOrder, turnIdx: s.turnIdx, turn: s.turn,
+      shopDisplay: s.shopDisplay, shopDeckCount: s.shopDeck.length,
+      queue: s.queue, custDeckCount: s.custDeck.length, custDiscardCount: s.custDiscard.length,
+      board: s.board, active: s.active, effects: s.effects,
+      stratDeckCount: s.stratDeck.length, finalRound: s.finalRound, result: s.result,
+      supply: { 1: s.supply[1].length, 2: s.supply[2].length, 3: s.supply[3].length, 4: s.supply[4].length },
+      canUndo: !!(s.turn && s.turn.p === p && s.undo && s.undo.length && !s.pending),
+    };
+    const reveal = s.phase === 'over';
+    v.players = s.players.map((P, i) => {
+      const mine = i === p;
+      const o = {
+        name: P.name, kitchen: P.kitchen, sites: P.sites, handCount: P.hand.length, roomCount: P.room.length,
+        money: mine || !s.cfg.hideMoney || reveal ? P.money : null,
+      };
+      if (mine || reveal) {
+        o.hand = P.hand;
+        const cnt = { 1: 0, 2: 0, 3: 0, 4: 0 }; P.room.forEach(id => cnt[menuRank(id)]++);
+        o.roomRanks = cnt;
+        o.roomTop = P.room.length && menuRank(P.room[0]) === 1 ? P.room[0] : null;
+      }
+      return o;
+    });
+    if (s.auction) {
+      v.auction = {
+        cards: s.auction.cards.map(c => ({ id: c.up ? c.id : null, up: c.up })),
+        bids: s.auction.bids, at: s.auction.at,
+      };
+    }
+    if (s.pending) {
+      const pd = s.pending;
+      if (pd.kind === 'golden' && pd.ask.includes(p) && !(p in pd.answers)) v.pending = { kind: 'golden', text: effectText(s, pd.effect, p) };
+      else if (pd.kind === 'liying' && pd.p === p) v.pending = { kind: 'liying', text: '马上轮到 ' + pname(s, s.tokens[pd.tokX].p) + ' 行动。要打出「里应外合」插到他前面吗？（你先行动，而且不用付出价）' };
+      else v.pending = { kind: 'wait' };
+    }
+    v.log = s.log.filter(e => e.p === undefined || e.p === p).slice(-60);
+    if (s.lastServe) {
+      const ls = s.lastServe;
+      v.lastServe = (s.cfg.showIncome || ls.p === p || reveal) ? ls : { n: ls.n, p: ls.p, custName: ls.custName, hidden: true };
+    }
+    return v;
+  }
+
+  // 现在等谁操作（返回玩家编号列表）
+  function actors(s) {
+    if (s.phase === 'over') return [];
+    if (s.pending) {
+      if (s.pending.kind === 'golden') return s.pending.ask.filter(t => !(t in s.pending.answers));
+      if (s.pending.kind === 'liying') return [s.pending.p];
+    }
+    if (s.phase === 'auction' && s.auction) return [s.tokens[s.bidOrder[s.auction.at]].p];
+    if (s.phase === 'action' && s.turn) return [s.turn.p];
+    return [];
+  }
+
+  const ENGINE = {
+    DEFAULT_CFG, createGame, act, viewFor, clone, shuffle, actors, previewServe,
+    menuRank, shopType, custOf, evKey, stratKey, dishName, stratName, dazhangPair,
+    builtCount, menuInv, shopInv, activeOngoing, effOn, inflation, menuPrice, vacantSite, cleanFee, buildCost, buyLimitOk, qTarget,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
+  else root.DSEngine = ENGINE;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* 汴京商街 · 联机（PeerJS 点对点，房主为准） */
+(function (root) {
+  'use strict';
+  const E = root.DSEngine;
+  const PREFIX = 'bjsj-v1-';
+  const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const RETRY_ERRORS = ['network', 'server-error', 'socket-error', 'socket-closed'];
+
+  function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+  const ctx = { rng: rnd };
+  function genCode() { let c = ''; for (let i = 0; i < 4; i++) c += ALPHA[Math.floor(rnd() * ALPHA.length)]; return c; }
+  const LS = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { } },
+  };
+  function myCid() {
+    let c = LS.get('bjsj.cid');
+    if (!c) { c = 'c' + Math.floor(rnd() * 1e12).toString(36) + Date.now().toString(36); LS.set('bjsj.cid', c); }
+    return c;
+  }
+  function hasPeer() { return typeof root.Peer !== 'undefined'; }
+  // 连线组件是异步载入的：没载入完就先等一下
+  function waitPeer(self, label) {
+    if (hasPeer()) return true;
+    if (root.__peerReady && !self._waited) {
+      self._waited = true;
+      self.onStatus({ level: 'wait', text: '正在载入连线组件…' });
+      root.__peerReady.then(() => self.start());
+      if (label === 'host') self.emit();
+      return false;
+    }
+    self.onStatus({ level: 'bad', text: '连线组件没有载入：这个网络可能挡住了 cdn.jsdelivr.net 和 unpkg.com。换个网络后刷新页面试试。' });
+    if (label === 'host') self.emit();
+    return false;
+  }
+
+  // ---------- 房主 ----------
+  class Host {
+    constructor(o) {
+      this.kind = 'host'; this.cid = myCid(); this.onUpdate = o.onUpdate; this.onStatus = o.onStatus;
+      const sv = o.saved;
+      this.code = sv ? sv.code : genCode();
+      this.lobby = sv ? sv.lobby : { seats: [{ cid: this.cid, name: o.name }], cfg: E.clone(E.DEFAULT_CFG), host: this.cid };
+      this.state = sv ? sv.state : null;
+      this.conns = new Map(); this.peer = null; this.retries = 0; this.destroyed = false;
+    }
+    start() {
+      if (this.destroyed) return;
+      if (!waitPeer(this, 'host')) return;
+      this.onStatus({ level: 'wait', text: '正在开房…' });
+      const peer = new root.Peer(PREFIX + this.code, { debug: 1 });
+      this.peer = peer;
+      peer.on('open', () => { this.retries = 0; this.onStatus({ level: 'ok', text: '房间已开好' }); this.emit(); });
+      peer.on('connection', conn => this.accept(conn));
+      peer.on('disconnected', () => {
+        if (this.destroyed || peer.destroyed) return;
+        this.onStatus({ level: 'wait', text: '和牵线服务断开，正在重连…（已连上的玩家不受影响）' });
+        setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { } }, 1500);
+      });
+      peer.on('error', err => {
+        if (this.destroyed) return;
+        const t = err && err.type;
+        if (t === 'unavailable-id') {
+          this.retries++;
+          try { peer.destroy(); } catch (e) { }
+          if (this.retries <= 10) {
+            this.onStatus({ level: 'wait', text: '房间号 ' + this.code + ' 还被占着（可能上一个窗口还没断开），4 秒后重试…' });
+            setTimeout(() => this.start(), 4000);
+          } else this.onStatus({ level: 'bad', text: '房间号一直被占用。请关掉其他开着这个房间的窗口，或回首页开新房间。' });
+          return;
+        }
+        if (t === 'peer-unavailable') return;
+        this.onStatus({ level: 'bad', text: '连线出错（' + (t || '未知') + '），正在重试…' });
+        if (RETRY_ERRORS.includes(t)) setTimeout(() => { if (!this.destroyed) { try { peer.destroy(); } catch (e) { } this.start(); } }, 3000);
+      });
+      this.emit();
+    }
+    accept(conn) {
+      let cid = null;
+      conn.on('data', msg => {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.t === 'ping') { try { conn.send({ t: 'pong', at: msg.at }); } catch (e) { } return; }
+        if (msg.t === 'hello') {
+          cid = String(msg.cid || '').slice(0, 40);
+          const name = String(msg.name || '').trim().slice(0, 12) || '无名';
+          if (!cid) return;
+          const why = this.join(cid, name);
+          if (why) { try { conn.send({ t: 'reject', msg: why }); } catch (e) { } setTimeout(() => { try { conn.close(); } catch (e) { } }, 800); return; }
+          const old = this.conns.get(cid);
+          if (old && old !== conn) { try { old.close(); } catch (e) { } }
+          this.conns.set(cid, conn);
+          this.broadcast();
+        } else if (msg.t === 'act' && cid) {
+          const err = this.handle(cid, msg.a);
+          if (err) { try { conn.send({ t: 'err', msg: err }); } catch (e) { } }
+        }
+      });
+      conn.on('close', () => { if (cid && this.conns.get(cid) === conn) { this.conns.delete(cid); this.broadcast(); } });
+      conn.on('error', () => { });
+    }
+    join(cid, name) {
+      const seat = this.lobby.seats.find(x => x.cid === cid);
+      if (this.state) return seat ? null : '这一局已经开始了，没有空位';
+      if (seat) { seat.name = name; this.save(); return null; }
+      if (this.lobby.seats.length >= 4) return '房间已经满 4 个人了';
+      this.lobby.seats.push({ cid, name }); this.save(); return null;
+    }
+    seatP(cid) { const s = this.lobby.seats.find(x => x.cid === cid); return s && s.p !== undefined && this.state ? s.p : -1; }
+    handle(cid, a) {
+      if (!a || typeof a !== 'object' || typeof a.t !== 'string') return '无效操作';
+      if (!this.state) return '还没开局';
+      const p = this.seatP(cid);
+      if (p < 0) return '你不在这一局里';
+      let r;
+      try { r = E.act(this.state, p, a, ctx); } catch (e) { console.error(e); return '出错了：' + e.message; }
+      if (r.error) return r.error;
+      this.state = r.state; this.save(); this.broadcast();
+      return null;
+    }
+    send(a) {
+      if (a.t === 'start') return this.startGame();
+      if (a.t === 'cfg') { if (this.state) return '已经开局，不能改设置'; Object.assign(this.lobby.cfg, a.cfg); this.save(); this.broadcast(); return null; }
+      if (a.t === 'kick') {
+        if (this.state) return '开局后不能移除玩家';
+        const i = +a.i; const s = this.lobby.seats[i];
+        if (!s || s.cid === this.cid) return null;
+        this.lobby.seats.splice(i, 1); const c = this.conns.get(s.cid);
+        if (c) { try { c.send({ t: 'reject', msg: '房主把你移出了房间' }); c.close(); } catch (e) { } this.conns.delete(s.cid); }
+        this.save(); this.broadcast(); return null;
+      }
+      if (a.t === 'newGame') { this.state = null; this.lobby.seats.forEach(s => delete s.p); this.save(); this.broadcast(); return null; }
+      return this.handle(this.cid, a);
+    }
+    startGame() {
+      if (this.state) return '已经开局了';
+      const seats = this.lobby.seats;
+      if (seats.length < 2) return '至少要 2 个人才能开局';
+      const order = E.shuffle(seats.map((_, i) => i), ctx.rng);
+      order.forEach((si, p) => (seats[si].p = p));
+      try { this.state = E.createGame(order.map(i => seats[i].name), this.lobby.cfg, ctx); }
+      catch (e) { return e.message; }
+      this.save(); this.broadcast(); return null;
+    }
+    isOn(cid) { return cid === this.cid || this.conns.has(cid); }
+    online() {
+      if (!this.state) return this.lobby.seats.map(x => this.isOn(x.cid));
+      const arr = []; this.lobby.seats.forEach(x => { if (x.p !== undefined) arr[x.p] = this.isOn(x.cid); }); return arr;
+    }
+    lobbyInfo(forCid) {
+      return {
+        code: this.code, cfg: this.lobby.cfg, started: !!this.state,
+        seats: this.lobby.seats.map(x => ({ name: x.name, host: x.cid === this.lobby.host, online: this.isOn(x.cid), you: x.cid === forCid })),
+      };
+    }
+    broadcast() {
+      const online = this.online();
+      for (const [cid, conn] of this.conns) {
+        if (!conn.open) continue;
+        const p = this.seatP(cid);
+        try { conn.send({ t: 'update', lobby: this.lobbyInfo(cid), online, view: this.state && p >= 0 ? E.viewFor(this.state, p) : null }); } catch (e) { }
+      }
+      this.emit();
+    }
+    emit() {
+      const p = this.seatP(this.cid);
+      this.onUpdate({ lobby: this.lobbyInfo(this.cid), online: this.online(), view: this.state ? E.viewFor(this.state, p) : null, isHost: true, me: p });
+    }
+    save() { LS.set('bjsj.host', { code: this.code, lobby: this.lobby, state: this.state, at: Date.now() }); }
+    wake() { if (this.peer && this.peer.disconnected && !this.peer.destroyed) { try { this.peer.reconnect(); } catch (e) { } } }
+    destroy() { this.destroyed = true; try { this.peer && this.peer.destroy(); } catch (e) { } }
+  }
+
+  // ---------- 玩家 ----------
+  class Client {
+    constructor(o) {
+      this.kind = 'client'; this.code = String(o.code).toUpperCase(); this.name = o.name; this.cid = myCid();
+      this.onUpdate = o.onUpdate; this.onStatus = o.onStatus; this.onError = o.onError;
+      this.conn = null; this.peer = null; this.destroyed = false; this.rejected = false; this._rt = null;
+    }
+    start() {
+      if (this.destroyed) return;
+      if (!waitPeer(this, 'client')) return;
+      this.onStatus({ level: 'wait', text: '正在连线…' });
+      const peer = new root.Peer(undefined, { debug: 1 });
+      this.peer = peer;
+      peer.on('open', () => this.connect());
+      peer.on('error', err => {
+        if (this.destroyed) return;
+        const t = err && err.type;
+        if (t === 'peer-unavailable') { this.onStatus({ level: 'bad', text: '找不到房间 ' + this.code + '：房主可能还没开房或暂时离线，3 秒后自动重试…' }); this.retryLater(); return; }
+        this.onStatus({ level: 'bad', text: '连线出错（' + (t || '未知') + '），正在重试…' });
+        if (RETRY_ERRORS.includes(t)) setTimeout(() => this.restartPeer(), 3000);
+      });
+      peer.on('disconnected', () => { if (!this.destroyed) setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { } }, 1500); });
+    }
+    restartPeer() { if (this.destroyed) return; try { this.peer && this.peer.destroy(); } catch (e) { } this.start(); }
+    connect() {
+      if (this.destroyed || this.rejected) return;
+      if (this.conn) { try { this.conn.close(); } catch (e) { } }
+      const conn = this.peer.connect(PREFIX + this.code, { reliable: true, serialization: 'json' });
+      this.conn = conn;
+      const timer = setTimeout(() => { if (!conn.open) { this.onStatus({ level: 'bad', text: '连不上房主，正在重试…' }); try { conn.close(); } catch (e) { } this.retryLater(); } }, 15000);
+      conn.on('open', () => {
+        clearTimeout(timer);
+        this.onStatus({ level: 'ok', text: '已连上房主' });
+        conn.send({ t: 'hello', cid: this.cid, name: this.name });
+      });
+      conn.on('data', msg => {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.t === 'update') this.onUpdate({ lobby: msg.lobby, online: msg.online || [], view: msg.view, isHost: false, me: msg.view ? msg.view.me : -1 });
+        else if (msg.t === 'err') this.onError(msg.msg);
+        else if (msg.t === 'reject') { this.rejected = true; this.onStatus({ level: 'bad', text: msg.msg, fatal: true }); }
+      });
+      conn.on('close', () => {
+        clearTimeout(timer);
+        if (this.conn === conn && !this.destroyed && !this.rejected) { this.onStatus({ level: 'wait', text: '和房主断开了，正在重连…' }); this.retryLater(); }
+      });
+      conn.on('error', () => { });
+    }
+    retryLater() {
+      if (this._rt || this.destroyed) return;
+      this._rt = setTimeout(() => {
+        this._rt = null;
+        if (this.peer && !this.peer.destroyed && this.peer.open) this.connect(); else this.restartPeer();
+      }, 3000);
+    }
+    send(a) {
+      if (!this.conn || !this.conn.open) return '还没连上房主，稍等一下再试';
+      try { this.conn.send({ t: 'act', a }); } catch (e) { return '发送失败，正在重连'; }
+      return null;
+    }
+    wake() { if (!this.conn || !this.conn.open) this.retryLater(); }
+    destroy() { this.destroyed = true; try { this.peer && this.peer.destroy(); } catch (e) { } }
+  }
+
+  // ---------- 同一台手机轮流玩 ----------
+  class Local {
+    constructor(o) {
+      this.kind = 'local'; this.onUpdate = o.onUpdate;
+      this.state = o.saved ? o.saved.state : E.createGame(o.names, o.cfg, ctx);
+      this.save();
+    }
+    start() { this.emit(); }
+    current() { const a = E.actors(this.state); return a.length ? a[0] : (this.state.turn ? this.state.turn.p : 0); }
+    send(a) {
+      if (a.t === 'newGame') { LS.del('bjsj.local'); return null; }
+      const p = this.current();
+      let r;
+      try { r = E.act(this.state, p, a, ctx); } catch (e) { console.error(e); return '出错了：' + e.message; }
+      if (r.error) return r.error;
+      this.state = r.state; this.save(); this.emit();
+      return null;
+    }
+    save() { LS.set('bjsj.local', { state: this.state, at: Date.now() }); }
+    emit() {
+      const p = this.current();
+      this.onUpdate({ lobby: null, online: this.state.players.map(() => true), view: E.viewFor(this.state, p), isHost: false, local: true, me: p });
+    }
+    wake() { }
+    destroy() { }
+  }
+
+  // ---------- 连线检测 ----------
+  async function diagnose(code, report) {
+    const items = [];
+    if (!hasPeer() && root.__peerReady) { report([{ k: 'lib', st: 'wait', text: '正在载入连线组件…' }]); await root.__peerReady; }
+    const set = (k, st, text) => { const it = items.find(x => x.k === k); if (it) { it.st = st; it.text = text; } else items.push({ k, st, text }); report(items.slice()); };
+    set('lib', hasPeer() ? 'ok' : 'bad', hasPeer() ? '连线组件已载入' : '连线组件没载入：这个网络可能挡住了 cdn.jsdelivr.net / unpkg.com');
+    if (!hasPeer()) return;
+    set('srv', 'wait', '正在连牵线服务…');
+    const peer = new root.Peer(undefined, { debug: 0 });
+    const opened = await new Promise(res => {
+      const t = setTimeout(() => res(false), 12000);
+      peer.on('open', () => { clearTimeout(t); res(true); });
+      peer.on('error', () => { clearTimeout(t); res(false); });
+    });
+    set('srv', opened ? 'ok' : 'bad', opened ? '牵线服务正常' : '连不上牵线服务（0.peerjs.com），这个网络可能挡住了它');
+    if (!opened) { try { peer.destroy(); } catch (e) { } return; }
+    if (!code) { set('host', 'skip', '没填房间码，跳过「连房主」这一项'); try { peer.destroy(); } catch (e) { } return; }
+    set('host', 'wait', '正在连房间 ' + code + ' 的房主…');
+    const conn = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
+    const ms = await new Promise(res => {
+      const t = setTimeout(() => res(false), 15000);
+      conn.on('open', () => {
+        const at = Date.now();
+        conn.on('data', m => { if (m && m.t === 'pong') { clearTimeout(t); res(Date.now() - at); } });
+        conn.send({ t: 'ping', at });
+      });
+      peer.on('error', () => { clearTimeout(t); res(false); });
+    });
+    set('host', ms !== false ? 'ok' : 'bad', ms !== false ? '连上房主，来回 ' + ms + ' 毫秒' : '连不上房主：房间码不对、房主不在线，或者网络挡住了连线');
+    if (ms !== false) {
+      try {
+        const stats = await conn.peerConnection.getStats();
+        let type = null;
+        stats.forEach(r => {
+          if (r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected)) {
+            const lc = stats.get(r.localCandidateId), rc = stats.get(r.remoteCandidateId);
+            type = (lc && lc.candidateType === 'relay') || (rc && rc.candidateType === 'relay') ? 'relay' : 'direct';
+          }
+        });
+        set('path', 'ok', type === 'relay' ? '线路：走中转服务器（能玩，可能慢一点）' : type === 'direct' ? '线路：直连（最好）' : '线路类型未知');
+      } catch (e) { }
+    }
+    try { conn.close(); } catch (e) { }
+    try { peer.destroy(); } catch (e) { }
+  }
+
+  let wakeLock = null;
+  async function keepAwake() {
+    try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => (wakeLock = null)); } } catch (e) { }
+  }
+
+  root.DSNet = { Host, Client, Local, diagnose, LS, keepAwake, genCode };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* 汴京商街 · 界面 */
+(function () {
+  'use strict';
+  const D = window.DSData, E = window.DSEngine, N = window.DSNet;
+  const { SHOPS, SHOP_TYPES, MENU, EVENTS, STRATS } = D;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CAT = { gua: 'zhu', cuju: 'zhu', wa: 'zhu', shuo: 'zhu', guan: 'zhu', chou: 'jin', ci: 'jin', zhu: 'jin', jiu: 'qing', yin: 'qing', cha: 'qing', shu: 'zhe' };
+  const RK = ['', '一', '二', '三', '四'];
+
+  const App = {
+    screen: 'home', net: null, data: null, status: null, modal: null, toast: null, toastT: 0,
+    cover: null, lastViewer: null, seenServe: -1, homeErr: '', diag: null,
+    localCfg: E.clone(E.DEFAULT_CFG), localN: 4, localNames: ['玩家一', '玩家二', '玩家三', '玩家四'], localCover: true,
+  };
+
+  // ---------- 图片位（img/中文名.png 或 .jpg，没有就用默认画面） ----------
+  const IMG = new Map();
+  function art(name, cls) {
+    const st = IMG.get(name);
+    if (st === undefined) { IMG.set(name, 'loading'); probe(name, ['png', 'jpg', 'webp']); return ''; }
+    return st && st !== 'loading' && st !== 'none' ? '<img class="' + (cls || 'art') + '" src="' + esc(st) + '" alt="" loading="lazy">' : '';
+  }
+  function probe(name, exts) {
+    if (location.protocol === 'about:') { IMG.set(name, 'none'); return; }
+    if (!exts.length) { IMG.set(name, 'none'); return; }
+    const url = 'img/' + encodeURIComponent(name) + '.' + exts[0];
+    const im = new Image();
+    im.onload = () => { IMG.set(name, url); scheduleRender(); };
+    im.onerror = () => probe(name, exts.slice(1));
+    im.src = url;
+  }
+  let rq = 0;
+  function scheduleRender() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; render(); }); }
+
+  // ---------- 卡牌小件 ----------
+  function seal(t, cls) { return '<span class="seal c-' + CAT[t] + ' ' + (cls || '') + '" title="' + esc(SHOPS[t].name) + '">' + SHOPS[t].glyph + '</span>'; }
+  function sealOff(t, cls) { return '<span class="seal off ' + (cls || '') + '" title="' + esc(SHOPS[t].name) + '">' + SHOPS[t].glyph + '</span>'; }
+  function dish(id, extra) {
+    const r = E.menuRank(id);
+    return '<span class="dish ' + (extra || '') + '" data-id="' + esc(id) + '"><span class="rk rk' + r + '">' + RK[r] + '</span>' + esc(E.dishName(id)) + '</span>';
+  }
+  function shopCard(id, btn) {
+    const t = E.shopType(id), s = SHOPS[t];
+    const bonus = D.shopBonusText(t);
+    return '<div class="card shop">' + art(s.name) +
+      '<div class="hdr">' + seal(t) + '<span class="nm brush">' + s.name + '</span></div>' +
+      '<div class="row"><span class="badge" title="建造费">建 ' + s.cost + '</span><span class="inc">收入 <b>' + esc(D.shopBaseText(t)) + '</b></span></div>' +
+      (bonus ? '<div class="tx">让 ' + esc(bonus) + '</div>' : '<div class="tx">&nbsp;</div>') +
+      (btn ? '<div class="ft">' + btn + '</div>' : '') + '</div>';
+  }
+  function stratCard(id, btn, extraTag) {
+    const k = E.stratKey(id), s = STRATS[k];
+    let text = s.text;
+    if (k === 'dazhang') { const pr = E.dazhangPair(id); text = '这次客人额外光顾' + SHOPS[pr[0]].name + '和' + SHOPS[pr[1]].name; }
+    if (k === 'tuichen' && App.data && App.data.view && App.data.view.cfg.tuichenRank === 2) text = '拿 2 张二品菜单放进后厨';
+    const when = s.when === 'serve' ? '<span class="tag qing">招待时用</span>' : s.when === 'react' ? '<span class="tag">自动弹出</span>' : '';
+    return '<div class="card strat ' + (s.neg ? 'neg ' : '') + (s.extra ? 'extra' : '') + '">' + art(s.name) +
+      '<div class="nm brush">' + esc(E.stratName(id)) + '</div><div class="tx">' + esc(text) + '</div>' +
+      '<div class="ft">' + when + (extraTag || '') + (btn || '') + '</div></div>';
+  }
+  function backCard(label) { return '<div class="card back"><span class="seal">商</span>' + (label ? '<span class="small" style="color:#fff">' + esc(label) + '</span>' : '') + '</div>'; }
+  function coins(n) { if (!n) return ''; let h = '<span class="coins" title="等待钱 ' + n + '">'; for (let i = 0; i < Math.min(n, 8); i++) h += '<span class="coin"></span>'; return h + (n > 8 ? '+' + (n - 8) : '') + '</span>'; }
+
+  // ---------- 渲染入口 ----------
+  function render() {
+    const keep = saveUi();
+    const root = document.getElementById('app');
+    let html;
+    if (App.screen === 'home') html = homeHTML();
+    else if (!App.data) html = waitingHTML();
+    else if (!App.data.view) html = lobbyHTML();
+    else html = gameHTML();
+    root.innerHTML = html;
+    document.getElementById('modal').innerHTML = modalHTML();
+    document.getElementById('toast').innerHTML = App.toast ? '<div class="toast" role="status">' + esc(App.toast) + '</div>' : '';
+    const bg = IMG.get('背景') === undefined ? art('背景') : null;
+    const bgUrl = IMG.get('背景');
+    if (bgUrl && bgUrl !== 'loading' && bgUrl !== 'none') { document.body.classList.add('has-bg'); document.body.style.backgroundImage = 'url("' + bgUrl + '")'; }
+    restoreUi(keep);
+    void bg;
+  }
+  function saveUi() {
+    const k = {};
+    document.querySelectorAll('[data-keep]').forEach(el => (k[el.dataset.keep] = el.scrollLeft));
+    const a = document.activeElement;
+    if (a && a.id && (a.tagName === 'INPUT' || a.tagName === 'SELECT')) { k.__focus = a.id; try { k.__sel = a.selectionStart; } catch (e) { } }
+    return k;
+  }
+  function restoreUi(k) {
+    document.querySelectorAll('[data-keep]').forEach(el => { if (k[el.dataset.keep]) el.scrollLeft = k[el.dataset.keep]; });
+    if (k.__focus) { const el = document.getElementById(k.__focus); if (el) { el.focus(); try { if (k.__sel != null) el.setSelectionRange(k.__sel, k.__sel); } catch (e) { } } }
+  }
+  function toast(msg) {
+    App.toast = msg; clearTimeout(App.toastT);
+    App.toastT = setTimeout(() => { App.toast = null; render(); }, 3200);
+    render();
+  }
+
+  // ---------- 首页 ----------
+  function homeHTML() {
+    const name = N.LS.get('bjsj.name') || '';
+    const code = (location.hash || '').replace('#', '').toUpperCase().slice(0, 4);
+    const saved = N.LS.get('bjsj.host');
+    const local = N.LS.get('bjsj.local');
+    const resume = saved && saved.code ? '<button data-a="resume">继续我开的房间 ' + esc(saved.code) + (saved.state ? '（第 ' + saved.state.round + ' 轮）' : '（还没开局）') + '</button>' : '';
+    const resumeLocal = local && local.state && local.state.phase !== 'over' ? '<button data-a="resumeLocal">继续同机对局（第 ' + local.state.round + ' 轮）</button>' : '';
+    return '<div class="home"><div class="box">' +
+      '<div class="hero"><div class="title">汴京商街</div><div class="sub">大宋百商图 · 好友联机牌桌</div>' +
+      '<div class="seals">' + ['cha', 'jiu', 'shu', 'gua', 'ci', 'zhu'].map(t => seal(t, 'sm')).join('') + '</div></div>' +
+      '<div class="panel form">' +
+      '<div class="lbl">你的名字</div><input id="nm" maxlength="12" placeholder="比如：阿明" value="' + esc(name) + '" autocomplete="nickname">' +
+      '<div class="lbl">房间码（朋友发给你的 4 个字）</div><input id="code" maxlength="4" placeholder="例如 K7QM" value="' + esc(code) + '" style="text-transform:uppercase;letter-spacing:4px;font-weight:700">' +
+      '<button class="pri" data-a="join">加入房间</button>' +
+      '<div class="muted small" style="text-align:center">或者</div>' +
+      '<button data-a="host">我来开房</button>' + resume +
+      '<button data-a="localSetup">同一台手机轮流玩</button>' + resumeLocal +
+      '<button class="ghost" data-a="diag">连线检测</button>' +
+      (App.homeErr ? '<div class="err">' + esc(App.homeErr) + '</div>' : '') +
+      '</div><p class="muted small" style="text-align:center;margin-top:14px">规则参照《大宋百商图》及扩展《出招吧，少东家！》，仅供好友私下联机。</p></div></div>';
+  }
+  function waitingHTML() {
+    return '<div class="home"><div class="box"><div class="hero"><div class="title">汴京商街</div></div>' +
+      '<div class="panel" style="text-align:center">' + statusLine() + '<div class="row" style="justify-content:center;margin-top:12px"><button data-a="leave">回首页</button></div></div></div></div>';
+  }
+  function statusLine() {
+    const s = App.status; if (!s) return '';
+    const c = s.level === 'ok' ? 'ok' : s.level === 'bad' ? 'bad' : 'muted';
+    return '<div class="' + c + ' small">' + esc(s.text) + '</div>';
+  }
+
+  // ---------- 大厅 ----------
+  function shareLink(code) { return location.origin + location.pathname + '#' + code; }
+  function lobbyHTML() {
+    const L = App.data.lobby, host = App.data.isHost;
+    const seats = L.seats.map((s, i) => '<div class="seat"><span class="online ' + (s.online ? '' : 'off') + '"></span><b>' + esc(s.name) + '</b>' +
+      (s.host ? '<span class="tag zhu">房主</span>' : '') + (s.you ? '<span class="tag qing">你</span>' : '') +
+      '<span class="grow"></span>' + (host && !s.host ? '<button class="sm ghost" data-a="kick" data-i="' + i + '">移出</button>' : '') + '</div>').join('');
+    return '<div class="wrap"><div class="top"><div class="row"><span class="title">汴京商街</span><span class="grow"></span><button class="sm" data-a="leave">回首页</button></div></div>' +
+      '<div class="sec panel" style="text-align:center"><div class="muted small">房间码</div><div class="bigcode">' + esc(L.code) + '</div>' + statusLine() +
+      (host ? '<div class="row" style="margin-top:10px"><input id="share" readonly value="' + esc(shareLink(L.code)) + '" class="grow"><button data-a="copy">复制链接</button></div><div class="muted small" style="margin-top:6px">把链接发到 LINE 群，朋友点开就能加入。开局后你这个页面别关。</div>' : '<div class="muted small">已加入，等房主开局…</div>') +
+      '</div><div class="sec panel"><h2>座位（' + L.seats.length + '/4）</h2>' + seats + '</div>' +
+      '<div class="sec panel"><h2>开局设置' + (host ? '' : '（房主设置）') + '</h2>' + cfgForm(L.cfg, host, 'net') + '</div>' +
+      (host ? '<div class="sec"><button class="pri" style="width:100%;min-height:52px;font-size:17px" data-a="start" ' + (L.seats.length < 2 ? 'disabled' : '') + '>开局（座位顺序随机）</button></div>' : '') +
+      '</div>';
+  }
+  function cfgForm(c, edit, scope) {
+    const dis = edit ? '' : 'disabled';
+    const ck = (key, label, val) => '<label class="ck"><input type="checkbox" data-cfg="' + key + '" data-scope="' + scope + '" ' + (val ? 'checked' : '') + ' ' + dis + '>' + label + '</label>';
+    const exp = c.mode === 'exp';
+    return '<div class="cfg">' +
+      '<div class="grp"><h3>规则</h3><label class="ck"><input type="radio" name="mode-' + scope + '" data-cfg="mode" data-scope="' + scope + '" value="exp" ' + (exp ? 'checked' : '') + ' ' + dis + '>原版加扩展（竞拍、商术牌）</label>' +
+      '<label class="ck"><input type="radio" name="mode-' + scope + '" data-cfg="mode" data-scope="' + scope + '" value="base" ' + (!exp ? 'checked' : '') + ' ' + dis + '>只玩原版</label></div>' +
+      '<div class="grp"><h3>信息</h3>' + ck('hideMoney', '钱只有自己看得到', c.hideMoney) + ck('showIncome', '公开每次招待的收入明细', c.showIncome) + '</div>' +
+      '<div class="grp"><h3>胜利条件</h3><div class="row"><select id="ws-' + scope + '" data-cfg="winShops" data-scope="' + scope + '" ' + dis + '>' + [6, 7, 8].map(n => '<option value="' + n + '" ' + (c.winShops === n ? 'selected' : '') + '>' + n + ' 间店</option>').join('') + '</select>' +
+      '<span>+</span><input id="wm-' + scope + '" type="number" min="10" max="999" step="1" style="width:90px" data-cfg="winMoney" data-scope="' + scope + '" value="' + c.winMoney + '" ' + dis + '><span>两</span></div>' +
+      (edit ? '<div class="row" style="margin-top:6px">' + [50, 70, 80, 100].map(n => '<button class="sm" data-a="winMoney" data-v="' + n + '" data-scope="' + scope + '">' + n + '</button>').join('') + '</div>' : '') + '</div>' +
+      (exp ? '<div class="grp"><h3>加料：群体负面商术牌</h3>' + D.EXTRA_STRATS.map(k => ck('xs.' + k, '<span>' + STRATS[k].name + '<span class="d">' + esc(STRATS[k].text) + '</span></span>', c.extraStrats[k])).join('') +
+        ck('golden4', '镇店之宝加到 4 张', c.golden4) + '</div>' : '') +
+      '<div class="grp"><h3>加料：新事件</h3>' + D.EXTRA_EVENTS.map(k => ck('xe.' + k, '<span>' + EVENTS[k].name + '<span class="d">' + esc(EVENTS[k].text) + '</span></span>', c.extraEvents[k])).join('') + '</div>' +
+      (exp ? '<div class="grp"><h3>推陈出新给几品</h3><select data-cfg="tuichenRank" data-scope="' + scope + '" ' + dis + '><option value="3" ' + (c.tuichenRank !== 2 ? 'selected' : '') + '>三品（卡面文字）</option><option value="2" ' + (c.tuichenRank === 2 ? 'selected' : '') + '>二品（说明书图片）</option></select></div>' : '') +
+      '</div>';
+  }
+  function cfgPatch(el) {
+    const key = el.dataset.cfg;
+    const cur = el.dataset.scope === 'local' ? App.localCfg : App.data.lobby.cfg;
+    if (key === 'mode') return { mode: el.value };
+    if (key === 'winShops') return { winShops: +el.value };
+    if (key === 'tuichenRank') return { tuichenRank: +el.value };
+    if (key === 'winMoney') { const v = Math.max(10, Math.min(999, Math.round(+el.value || 80))); return { winMoney: v }; }
+    if (key.startsWith('xs.')) return { extraStrats: Object.assign({}, cur.extraStrats, { [key.slice(3)]: el.checked }) };
+    if (key.startsWith('xe.')) return { extraEvents: Object.assign({}, cur.extraEvents, { [key.slice(3)]: el.checked }) };
+    return { [key]: el.checked };
+  }
+
+  // ---------- 牌桌 ----------
+  function nameOf(v, p) { return v.players[p] ? v.players[p].name : '?'; }
+  function isMyMain(v) { return v.phase === 'action' && v.turn && v.turn.p === App.data.me && v.turn.step === 'main' && !v.pending; }
+  function statusInfo(v) {
+    const me = App.data.me;
+    if (v.phase === 'over') return { mine: false, text: '终局：' + nameOf(v, v.result.winner) + ' 获胜' };
+    if (v.pending) return v.pending.kind === 'wait' ? { mine: false, text: '等待其他玩家响应…' } : { mine: true, text: '请回应弹窗' };
+    if (v.phase === 'auction') {
+      const p = v.tokens[v.bidOrder[v.auction.at]].p;
+      return p === me ? { mine: true, text: '轮到你出价：点一个空着的格子，或者弃拍' } : { mine: false, text: '等 ' + nameOf(v, p) + ' 出价' };
+    }
+    if (v.turn) {
+      const p = v.turn.p;
+      if (p !== me) return { mine: false, text: nameOf(v, p) + ' 的回合' };
+      if (v.turn.step === 'take') {
+        const b = v.auction && v.auction.bids[v.turn.tok];
+        const cost = v.turn.freeBid || !b || !b.v ? 0 : b.v;
+        return { mine: true, text: '轮到你：' + (cost ? '付 ' + cost + ' 钱，' : '') + '挑一张商术牌' };
+      }
+      if (v.turn.step === 'main') return { mine: true, text: '轮到你：' + (v.mode === 'exp' ? '买菜单、清地基、建店（各一次，可不做）' : '买一张牌、建店、去菜（可不做）') + '，然后招待一位客人' };
+    }
+    return { mine: false, text: '…' };
+  }
+  function gameHTML() {
+    const v = App.data.view, me = App.data.me;
+    const st = statusInfo(v);
+    const net = App.net && App.net.kind !== 'local' ? '<span class="code" title="房间码">' + esc(App.data.lobby ? App.data.lobby.code : '') + '</span>' : '<span class="tag">同机</span>';
+    let h = '<div class="wrap"><div class="top"><div class="row"><span class="title">汴京商街</span>' + net +
+      '<span class="tag">第 ' + v.round + ' 轮</span>' + (v.finalRound && v.phase !== 'over' ? '<span class="tag final">终局轮</span>' : '') +
+      '<span class="grow"></span><button class="sm" data-a="rules">规则</button><button class="sm" data-a="menu">更多</button></div>' +
+      '<div class="status ' + (st.mine ? 'mine' : '') + '"><span class="dot"></span><span class="grow">' + esc(st.text) + '</span>' +
+      (App.status && App.status.level !== 'ok' ? '<span class="small">' + esc(App.status.text) + '</span>' : '') + '</div></div>';
+    h += '<div class="layout"><div class="main">' + noticeHTML(v) + auctionHTML(v) + lastServeHTML(v) + queueHTML(v) + shopsHTML(v) + supplyHTML(v) + '</div>' +
+      '<div class="side">' + (me >= 0 ? myHTML(v) : '') + othersHTML(v) + logHTML(v) + '</div></div></div>';
+    h += dockHTML(v);
+    if (App.cover !== null) h += '<div class="cover"><div><div class="title">请把手机交给</div><div class="title" style="font-size:56px;margin:10px 0 24px">' + esc(nameOf(v, App.cover)) + '</div><button class="red" data-a="uncover" style="min-width:200px;min-height:52px">我是 ' + esc(nameOf(v, App.cover)) + '，开始</button></div></div>';
+    return h;
+  }
+  function noticeHTML(v) {
+    const me = App.data.me;
+    const ev = v.active ? EVENTS[v.active] : null;
+    let h = '<div class="sec panel notice"><span class="seal">告</span><div class="grow">';
+    if (ev) h += '<div class="row"><span class="nm">' + ev.name + '</span><span class="tag ' + (ev.type === 'ongoing' ? 'zhu' : '') + '">' + (ev.type === 'ongoing' ? '持续中' : '上一张事件（已结算）') + '</span></div><div class="small muted">' + esc(ev.text) + '</div>';
+    else h += '<div class="nm">告示</div><div class="small muted">暂时没有事件</div>';
+    if (v.effects && v.effects.length) {
+      h += '<div class="effects">' + v.effects.map(e => {
+        const who = e.by === me ? '你打出的' : (e.exempt.includes(me) ? '你挡掉了' : '你受影响');
+        return '<div class="small"><span class="tag zhu">' + STRATS[e.kind].name + '</span> ' + esc(nameOf(v, e.by)) + ' 打出' + (e.type ? '，指定' + SHOPS[e.type].name : '') + ' · ' + who + '，到 ' + esc(nameOf(v, e.by)) + ' 下回合为止</div>';
+      }).join('') + '</div>';
+    }
+    return h + '</div>' + art(ev ? ev.name : '告示', 'thumb') + '</div>';
+  }
+  function auctionHTML(v) {
+    if (v.mode !== 'exp' || !v.auction) return '';
+    const me = App.data.me;
+    const inAuction = v.phase === 'auction';
+    const taking = v.phase === 'action' && v.turn && v.turn.step === 'take' && v.turn.p === me && !v.pending;
+    if (!inAuction && !v.auction.cards.length) return '';
+    let h = '<div class="sec"><div class="hd"><h2>' + (inAuction ? '竞拍商术牌' : '剩下的商术牌') + '</h2><span class="muted small">牌堆 ' + v.stratDeckCount + '</span></div>';
+    h += '<div class="strip" data-keep="auc">' + v.auction.cards.map(c => c.up && c.id ? stratCard(c.id, taking ? '<button class="sm pri" data-a="take" data-id="' + esc(c.id) + '">拿这张</button>' : '') : backCard('暗牌')).join('') + '</div>';
+    const bids = v.auction.bids;
+    const tokName = t => esc(nameOf(v, v.tokens[t].p));
+    const myBidTurn = inAuction && !v.pending && v.tokens[v.bidOrder[v.auction.at]].p === me;
+    const myMoney = me >= 0 ? v.players[me].money : 0;
+    h += '<div class="panel" style="margin-top:6px"><div class="bidboard">' + D.BID_VALUES.map(val => {
+      const tok = Object.keys(bids).find(t => bids[t].v === val);
+      const can = myBidTurn && tok === undefined && val <= myMoney;
+      return '<div class="slot ' + (tok !== undefined ? 'taken' : '') + (can ? ' can' : '') + '" ' + (can ? 'data-a="bid" data-v="' + val + '" role="button" tabindex="0"' : '') + '><span class="v">' + val + '</span><span class="who">' + (tok !== undefined ? tokName(tok) : (can ? '出这个价' : '')) + '</span></div>';
+    }).join('') + '</div>';
+    const passers = Object.keys(bids).filter(t => bids[t].pass !== undefined).sort((a, b) => bids[a].pass - bids[b].pass);
+    h += '<div class="row small" style="margin-top:8px"><span class="muted">弃拍：</span>' + (passers.length ? passers.map(tokName).join('、') : '无') + '<span class="grow"></span>' +
+      (myBidTurn ? '<button class="sm" data-a="pass">弃拍（不付钱，最后行动）</button>' : '') + '</div>';
+    const seq = inAuction ? v.bidOrder : v.order;
+    const cur = inAuction ? v.auction.at : v.turnIdx;
+    h += '<div class="orderline" style="margin-top:8px"><span class="muted">' + (inAuction ? '出价顺序' : '行动顺序') + '：</span>' +
+      seq.map((t, i) => '<span class="tag ' + (i === cur ? 'on' : '') + '">' + tokName(t) + (!inAuction && bids[t] ? (bids[t].v ? ' ' + bids[t].v : ' 弃') : '') + '</span>').join('<span class="muted">→</span>') + '</div>';
+    h += '<div class="muted small" style="margin-top:6px">出价最高的先挑牌、先行动；钱是轮到你行动时才付。' + (v.tokens.length === 4 && v.players.length === 2 ? '两人局每人有两个标记。' : '') + '</div></div></div>';
+    return h;
+  }
+  function queueHTML(v) {
+    const me = App.data.me, my = isMyMain(v);
+    const P = me >= 0 ? v.players[me] : null;
+    const ownTypes = new Set(P ? P.sites.filter(x => x.card && x.built).map(x => E.shopType(x.card)) : []);
+    let h = '<div class="sec" id="queue"><div class="hd"><h2>客人队列</h2><span class="muted small">排第一位免费；往后每跳过一位付 1 钱 · 牌堆 ' + v.custDeckCount + '</span></div><div class="strip" data-keep="q">';
+    h += v.queue.map((q, i) => {
+      const c = E.custOf(q.id);
+      const can = my && P.money >= i;
+      return '<div class="card cust">' + art(c.name) + '<div class="pos"><span>' + (i === 0 ? '排第 1 · 免费' : '插队 ' + i + ' 钱') + '</span>' + coins(q.coins) + '</div>' +
+        '<div class="nm brush">' + esc(c.name) + '</div><div class="eat"><b>' + c.dishes + '</b><span class="small muted">道菜</span></div>' +
+        '<div class="shops">' + c.shops.map(t => ownTypes.has(t) ? seal(t, 'sm') : sealOff(t, 'sm')).join('') + '</div>' +
+        (my ? '<div class="ft"><button class="sm ' + (can ? 'pri' : '') + '" data-a="serve" data-qi="' + i + '" ' + (can ? '' : 'disabled') + '>招待</button></div>' : '') + '</div>';
+    }).join('');
+    return h + '</div><div class="muted small">实心的店是你已经开张的，客人会去光顾。</div></div>';
+  }
+  function shopsHTML(v) {
+    const me = App.data.me, my = isMyMain(v);
+    let h = '<div class="sec"><div class="hd"><h2>店铺展示区</h2><span class="muted small">牌堆 ' + v.shopDeckCount + '</span></div><div class="strip" data-keep="shops">';
+    let site = -1, fee = 0, canClean = false, why = '';
+    if (my) {
+      site = E.vacantSite(v, me);
+      canClean = site >= 0 && E.buyLimitOk(v, 'clean');
+      if (site < 0) why = '8 块地都用完了';
+      else if (!canClean) why = v.mode === 'base' ? '这回合已经买过牌' : '这回合已经清过地';
+      else { fee = E.cleanFee(v, me, site); if (v.players[me].money < fee) { canClean = false; why = '钱不够'; } }
+    }
+    h += v.shopDisplay.map(id => shopCard(id, my ? (canClean ? '<button class="sm pri" data-a="clean" data-shop="' + esc(id) + '">清地放这 · ' + fee + ' 钱</button>' : '<button class="sm" disabled>' + esc(why) + '</button>') : '')).join('');
+    return h + '</div>' + (my && v.mode === 'exp' && site >= 0 ? '<div class="muted small">扩展规则：只能清你最便宜的那块空地（第 ' + (site + 1) + ' 块）。</div>' : '') + '</div>';
+  }
+  function supplyHTML(v) {
+    const me = App.data.me, my = isMyMain(v);
+    const buyable = v.mode === 'exp' ? [2, 3] : [1, 2, 3];
+    const show = v.mode === 'exp' ? [1, 2, 3, 4] : [1, 2, 3, 4];
+    let h = '<div class="sec"><div class="hd"><h2>菜单供应</h2></div><div class="supply">';
+    h += show.map(r => {
+      const m = MENU[r];
+      const can = my && buyable.includes(r);
+      let btn = '';
+      if (can) {
+        const price = E.menuPrice(v, me, r);
+        const ok = E.buyLimitOk(v, 'menu') && v.supply[r] > 0 && v.players[me].money >= price && !E.effOn(v, me, 'duanhuo').length;
+        btn = '<button class="sm ' + (ok ? 'pri' : '') + '" data-a="buy" data-r="' + r + '" ' + (ok ? '' : 'disabled') + '>买 · ' + price + ' 钱</button>';
+      }
+      const note = r === 1 && v.mode === 'exp' ? '只能靠「招牌菜」' : r === 4 ? '开局自带' : '买价 ' + E.menuPrice(v, me >= 0 ? me : 0, r);
+      return '<div class="panel sup">' + art(m.name, 'thumb') + '<span class="big rk' + r + '">' + RK[r] + '</span><div class="grow"><div><b class="serif">' + m.name + '</b> <span class="small muted">剩 ' + v.supply[r] + '</span></div>' +
+        '<div class="small muted">每张收入 ' + (m.dice ? '2+骰' : m.income) + ' · ' + note + '</div>' + (btn ? '<div style="margin-top:6px">' + btn + '</div>' : '') + '</div></div>';
+    }).join('');
+    return h + '</div></div>';
+  }
+  function shopBonusFor(P, t) { let b = 0; for (const src of SHOP_TYPES) { const bb = SHOPS[src].bonus; if (bb && bb[t]) b += bb[t] * E.builtCount(P, src); } return b; }
+  function myHTML(v) {
+    const me = App.data.me, P = v.players[me], my = isMyMain(v);
+    const built = E.builtCount(P);
+    let h = '<div class="sec panel me"><div class="head"><div><div class="muted small">我的商街 · ' + esc(P.name) + '</div><div class="bigmoney">' + P.money + '<span class="small"> 两</span></div></div>' +
+      '<div class="grow"></div><div class="small" style="text-align:right">已开 <b>' + built + '</b>/' + v.cfg.winShops + ' 间<br>目标 ' + v.cfg.winMoney + ' 两</div></div>';
+    const rr = P.roomRanks || {};
+    h += '<div class="small" style="margin-top:10px"><b>雅阁</b>（牌库）' + P.roomCount + ' 张：' + [1, 2, 3, 4].filter(r => rr[r]).map(r => RK[r] + '品 ' + rr[r]).join('、') + (P.roomTop ? ' · 最上面是一品「' + esc(E.dishName(P.roomTop)) + '」' : '') + '</div>';
+    const canRemove = my && v.mode === 'base' && v.turn.buys.remove < 1 && P.money >= 3 && P.roomCount + P.kitchen.length > 6;
+    h += '<div class="small" style="margin-top:6px"><b>后厨</b>（弃牌）' + P.kitchen.length + ' 张' + (canRemove ? ' · 点一张菜可以花 3 钱去掉' : '') + '</div><div class="dishes" style="margin-top:4px">' +
+      (P.kitchen.length ? P.kitchen.map(id => canRemove ? '<span data-a="remove" data-id="' + esc(id) + '" role="button">' + dish(id, 'pick') + '</span>' : dish(id)).join('') : '<span class="muted small">空</span>') + '</div>';
+    if (v.mode === 'exp') {
+      h += '<div class="small" style="margin-top:10px"><b>我的商术牌</b> ' + (P.hand || []).length + ' 张</div><div class="hand" data-keep="hand">' +
+        ((P.hand || []).length ? P.hand.map(id => {
+          const s = STRATS[E.stratKey(id)];
+          return stratCard(id, my && s.when === 'main' ? '<button class="sm pri" data-a="play" data-id="' + esc(id) + '">打出</button>' : '');
+        }).join('') : '<span class="muted small">还没有</span>') + '</div>';
+    }
+    // 地块
+    const next = E.vacantSite(v, me);
+    const bagong = E.effOn(v, me, 'bagong').length > 0;
+    h += '<div class="sites">' + P.sites.map((x, i) => {
+      if (!x.card) return '<div class="site ' + (v.mode === 'exp' && i === next ? 'next' : '') + '"><span class="fee">第 ' + (i + 1) + ' 块</span><span>' + (D.SITE_FEES[i] ? '清理费 ' + D.SITE_FEES[i] : '免清理费') + '</span></div>';
+      const t = E.shopType(x.card);
+      if (x.built) { const b = shopBonusFor(P, t); return '<div class="site built">' + seal(t, 'sm') + '<span class="sn">' + SHOPS[t].name + '</span>' + (b ? '<span class="plus">联动 +' + b + '</span>' : '<span class="fee">已开张</span>') + '</div>'; }
+      let btn = '';
+      if (my) {
+        const cost = E.buildCost(v, me, i);
+        const ok = E.buyLimitOk(v, 'build') && P.money >= cost && !bagong;
+        btn = '<button class="' + (ok ? 'pri' : '') + '" data-a="build" data-site="' + i + '" ' + (ok ? '' : 'disabled') + '>建 · ' + cost + '</button>';
+      }
+      return '<div class="site has">' + seal(t, 'sm') + '<span class="sn">' + SHOPS[t].name + '</span>' + (btn || '<span class="fee">待开张 · 建 ' + SHOPS[t].cost + '</span>') + '</div>';
+    }).join('') + '</div></div>';
+    return h;
+  }
+  function othersHTML(v) {
+    const me = App.data.me, online = App.data.online || [];
+    const list = v.players.map((P, i) => i).filter(i => i !== me);
+    if (!list.length) return '';
+    return '<div class="sec"><div class="hd"><h2>其他少东家</h2></div><div class="others">' + list.map(i => {
+      const P = v.players[i];
+      const rk = { 1: 0, 2: 0, 3: 0, 4: 0 }; P.kitchen.forEach(id => rk[E.menuRank(id)]++);
+      const isTurn = v.turn && v.turn.p === i;
+      return '<div class="panel opp"><div class="nmrow"><span class="online ' + (online[i] === false ? 'off' : '') + '"></span><span class="pn">' + esc(P.name) + '</span>' + (isTurn ? '<span class="turnmark small">行动中</span>' : '') +
+        '<span class="grow"></span><span class="money">' + (P.money === null ? '? 两' : P.money + ' 两') + '</span></div>' +
+        '<div class="small muted">' + (v.mode === 'exp' ? '商术牌 ' + P.handCount + ' 张 · ' : '') + '雅阁 ' + P.roomCount + ' · 后厨 ' + P.kitchen.length + (P.kitchen.length ? '（' + [1, 2, 3, 4].filter(r => rk[r]).map(r => RK[r] + '品' + rk[r]).join(' ') + '）' : '') + '</div>' +
+        '<div class="mini">' + P.sites.map(x => { if (!x.card) return '<span></span>'; const t = E.shopType(x.card); return x.built ? '<span class="c-' + CAT[t] + '" title="' + SHOPS[t].name + '">' + SHOPS[t].glyph + '</span>' : '<span class="plan" title="' + SHOPS[t].name + '（未开张）">' + SHOPS[t].glyph + '</span>'; }).join('') + '</div>' +
+        '<div class="small muted" style="margin-top:4px">已开 ' + E.builtCount(P) + ' 间</div></div>';
+    }).join('') + '</div></div>';
+  }
+  function serveLinesHTML(ls) {
+    let rows = '';
+    if (ls.skip) rows += '<tr><td>插队费（放在前面 ' + ls.skip + ' 位客人身上）</td><td>-' + ls.skip + '</td></tr>';
+    ls.menu.forEach(l => rows += '<tr><td>' + dish(l.id) + (l.roll ? ' <span class="small muted">骰 ' + l.roll + '</span>' : '') + '</td><td>+' + l.inc + '</td></tr>');
+    if (ls.dishes < ls.wanted) rows += '<tr><td class="note" colspan="2">雅阁只剩 ' + ls.dishes + ' 张，少吃了 ' + (ls.wanted - ls.dishes) + ' 道</td></tr>';
+    ls.shops.forEach(l => rows += '<tr><td>' + seal(l.type, 'xs') + ' ' + SHOPS[l.type].name + (l.roll ? ' <span class="small muted">骰 ' + l.roll + '</span>' : '') + (l.bonus ? ' <span class="small muted">含联动 +' + l.bonus + '</span>' : '') + (l.blocked ? ' <span class="small muted">被压价</span>' : '') + '</td><td>+' + l.inc + '</td></tr>');
+    if (ls.waiting) rows += '<tr><td>客人身上的等待钱</td><td>+' + ls.waiting + '</td></tr>';
+    rows += '<tr class="total"><td>本次收入</td><td>+' + ls.total + '</td></tr>';
+    return '<table class="lines">' + rows + '</table>';
+  }
+  function lastServeHTML(v) {
+    const ls = v.lastServe; if (!ls) return '';
+    const who = esc(nameOf(v, ls.p));
+    if (ls.hidden) return '<div class="sec panel small">最近：' + who + ' 招待了' + esc(ls.custName) + '</div>';
+    return '<details class="sec panel"><summary class="small"><b>最近：</b>' + who + ' 招待了' + esc(ls.custName) + '，吃 ' + ls.dishes + ' 道菜，光顾 ' + ls.shops.length + ' 间店，收入 <b class="money">' + ls.total + '</b>' + (ls.used && ls.used.length ? '（用了' + ls.used.map(esc).join('、') + '）' : '') + '</summary>' + serveLinesHTML(ls) + '</details>';
+  }
+  function logHTML(v) {
+    return '<details class="sec panel" ' + (window.innerWidth >= 980 ? 'open' : '') + '><summary><b>牌局记录</b></summary><ul class="log">' + v.log.slice().reverse().slice(0, 40).map(e => '<li>' + esc(e.text) + '</li>').join('') + '</ul></details>';
+  }
+  function dockHTML(v) {
+    const me = App.data.me;
+    if (v.phase === 'over') return '<div class="dock"><div class="in"><span class="hint">这局结束了</span><button class="pri" data-a="showOver">看结果</button></div></div>';
+    if (!isMyMain(v)) return '';
+    const b = v.turn.buys;
+    let hint;
+    if (v.mode === 'exp') {
+      if (v.turn.multi) hint = '挑灯夜战：买菜/清地/建店还能做 ' + (3 - b.menu - b.clean - b.build) + ' 次';
+      else hint = '买菜 ' + (b.menu ? '✓' : '○') + ' · 清地 ' + (b.clean ? '✓' : '○') + ' · 建店 ' + (b.build ? '✓' : '○') + (v.turn.freeClean ? ' · 下次清地免费' : '') + (v.turn.freeBuild ? ' · 下次建店免费' : '');
+    } else hint = (b.menu + b.clean ? '已买牌 ✓' : '可买 1 张牌') + ' · 建店不限 · ' + (b.remove ? '已去菜 ✓' : '可花 3 钱去 1 张菜');
+    return '<div class="dock"><div class="in"><span class="hint">' + esc(hint) + '</span>' + (v.canUndo ? '<button data-a="undo">撤回</button>' : '') +
+      '<button class="red" data-a="toQueue">选客人招待 ↑</button></div></div>';
+  }
+
+  // ---------- 弹窗 ----------
+  function modalHTML() {
+    const v = App.data && App.data.view;
+    if (v && v.pending && v.pending.kind !== 'wait' && App.cover === null) return wrapModal(reactHTML(v), true);
+    const m = App.modal; if (!m) return '';
+    const fn = MODALS[m.type];
+    return fn ? wrapModal(fn(m, v), m.sticky) : '';
+  }
+  function wrapModal(inner, sticky) { return '<div class="mask" ' + (sticky ? '' : 'data-a="closeMask"') + '><div class="modal" role="dialog" aria-modal="true">' + inner + '</div></div>'; }
+  function reactHTML(v) {
+    const pd = v.pending;
+    if (pd.kind === 'golden') return '<h2>要用「镇店之宝」吗？</h2><p>' + esc(pd.text) + '</p><p class="muted small">用了就挡掉这一次（这张牌会弃掉），其他人照样受影响。</p>' +
+      '<div class="acts"><button data-a="react" data-k="golden" data-yes="0">不用，认了</button><button class="pri" data-a="react" data-k="golden" data-yes="1">用镇店之宝挡掉</button></div>';
+    if (pd.kind === 'liying') return '<h2>要打出「里应外合」吗？</h2><p>' + esc(pd.text) + '</p>' +
+      '<div class="acts"><button data-a="react" data-k="liying" data-yes="0">不用</button><button class="pri" data-a="react" data-k="liying" data-yes="1">插队！</button></div>';
+    return '';
+  }
+  function goldenBox(v, what) {
+    const me = App.data.me; const P = v.players[me];
+    if (E.activeOngoing(v) !== 'wujia' || !(P.hand || []).some(id => E.stratKey(id) === 'zhendian')) return '';
+    return '<label class="ck"><input type="checkbox" id="gold" ' + (App.modal.golden ? 'checked' : '') + ' data-a="toggleGold">用「镇店之宝」挡掉物价飞涨（' + what + '不加 1）</label>';
+  }
+  const MODALS = {
+    confirm(m) {
+      return '<h2>' + esc(m.title) + '</h2>' + (m.body ? '<p>' + m.body + '</p>' : '') + (m.goldenHTML || '') +
+        '<div class="acts"><button data-a="close">取消</button><button class="pri" data-a="ok">' + esc(m.okLabel || '确定') + '</button></div>';
+    },
+    serve(m, v) {
+      const me = App.data.me, P = v.players[me];
+      const q = v.queue[m.qi]; if (!q) return '<p>这位客人已经不在了</p><div class="acts"><button data-a="close">关闭</button></div>';
+      const c = E.custOf(q.id);
+      const serveCards = (P.hand || []).filter(id => STRATS[E.stratKey(id)].when === 'serve');
+      const ev = E.activeOngoing(v);
+      const canGold = ev && EVENTS[ev].serve && (P.hand || []).some(id => E.stratKey(id) === 'zhendian');
+      const pv = E.previewServe(v, me, m.qi, m.use, m.golden);
+      let h = '<h2>招待 ' + esc(c.name) + '</h2>';
+      h += '<p class="small">' + (m.qi ? '插队要付 <b>' + m.qi + '</b> 钱（放在前面每位客人身上）。' : '排第一位，不用付钱。') + (q.coins ? '这位客人身上有 <b>' + q.coins + '</b> 钱等待钱，归你。' : '') + '</p>';
+      h += '<p class="small">要吃 <b>' + pv.dishes + '</b> 道菜' + (pv.eat < pv.dishes ? '，但雅阁只剩 ' + P.roomCount + ' 张，只能上 ' + pv.eat + ' 道' : '') + '。菜单收入翻牌后才知道。</p>';
+      if (serveCards.length) h += '<div class="small"><b>一起用的商术牌</b></div>' + serveCards.map(id => '<label class="ck"><input type="checkbox" data-a="toggleUse" data-id="' + esc(id) + '" ' + (m.use.includes(id) ? 'checked' : '') + '>' + esc(E.stratName(id)) + '<span class="muted small">（' + (E.stratKey(id) === 'daxian' ? '多吃 2 道' : '多逛 ' + E.dazhangPair(id).map(t => SHOPS[t].name).join('、')) + '）</span></label>').join('');
+      if (canGold) h += '<label class="ck"><input type="checkbox" data-a="toggleGold" ' + (m.golden ? 'checked' : '') + '>用「镇店之宝」挡掉「' + EVENTS[ev].name + '」</label>';
+      if (pv.ev && EVENTS[pv.ev].serve) h += '<p class="small" style="color:var(--zhu)">当前事件「' + EVENTS[pv.ev].name + '」：' + esc(EVENTS[pv.ev].text) + '</p>';
+      if (pv.limited) h += '<p class="small" style="color:var(--zhu)">「宵禁」：只能光顾 2 种店，已自动挑收入最高的两种。</p>';
+      const rows = pv.lines.map(l => '<tr><td>' + seal(l.type, 'xs') + ' ' + SHOPS[l.type].name + (l.dice ? ' <span class="muted small">掷骰</span>' : '') + (l.blocked ? ' <span class="muted small">被压价</span>' : '') + '</td><td>' + (l.dice ? '骰' + (l.bonus ? '+' + l.bonus : '') : '+' + l.inc) + '</td></tr>').join('');
+      const est = pv.lines.reduce((a, l) => a + (l.dice ? 0 : l.inc), 0) + pv.waiting;
+      h += '<table class="lines">' + (rows || '<tr><td class="muted small">这位客人不会光顾你已开张的店</td><td></td></tr>') + (pv.waiting ? '<tr><td>等待钱</td><td>+' + pv.waiting + '</td></tr>' : '') + '<tr class="total"><td>店铺+等待钱（不含菜单和骰子）</td><td>+' + est + '</td></tr></table>';
+      return h + '<div class="acts"><button data-a="close">再想想</button><button class="red" data-a="doServe">确认招待</button></div>';
+    },
+    result(m, v) {
+      const ls = m.ls || v.lastServe; if (!ls || ls.hidden) return '';
+      return '<h2>招待了 ' + esc(ls.custName) + '</h2>' + serveLinesHTML(ls) + '<div class="acts"><button class="pri" data-a="close">好</button></div>';
+    },
+    play(m, v) {
+      const me = App.data.me, P = v.players[me];
+      const k = E.stratKey(m.id), s = STRATS[k];
+      let h = '<h2>打出「' + esc(E.stratName(m.id)) + '」</h2><p class="small muted">' + esc(s.text) + '</p>';
+      let ready = true;
+      if (k === 'xingshan') {
+        h += '<p class="small">从后厨选 1–2 张菜去掉：</p><div class="dishes">' + (P.kitchen.length ? P.kitchen.map(id => '<span data-a="pickDish" data-id="' + esc(id) + '" role="button">' + dish(id, 'pick ' + (m.ids.includes(id) ? 'on' : '')) + '</span>').join('') : '<span class="muted small">后厨是空的</span>') + '</div>';
+        ready = m.ids.length > 0;
+      } else if (k === 'zhaopai') {
+        const k3 = P.kitchen.filter(id => E.menuRank(id) === 3).length, k2 = P.kitchen.filter(id => E.menuRank(id) === 2).length;
+        h += '<p class="small">拿到一品菜后，要从后厨退回：</p><div class="choices"><button data-a="pickRet" data-v="333" class="' + (m.ret === '333' ? 'on' : '') + '" ' + (k3 >= 3 ? '' : 'disabled') + '>3 张三品</button><button data-a="pickRet" data-v="23" class="' + (m.ret === '23' ? 'on' : '') + '" ' + (k2 >= 1 && k3 >= 1 ? '' : 'disabled') + '>1 张二品 + 1 张三品</button></div>';
+        ready = !!m.ret;
+      } else if (k === 'tiaosan') {
+        h += '<div class="choices"><button data-a="pickArea" data-v="queue" class="' + (m.area === 'queue' ? 'on' : '') + '">重洗客人队列</button><button data-a="pickArea" data-v="shop" class="' + (m.area === 'shop' ? 'on' : '') + '">重洗店铺展示区</button></div>';
+        ready = !!m.area;
+      } else if (k === 'zaoyao' || k === 'yajia') {
+        h += '<p class="small">指定一种店：</p><div class="choices">' + SHOP_TYPES.map(t => '<button data-a="pickType" data-v="' + t + '" class="' + (m.shopType === t ? 'on' : '') + '">' + seal(t, 'xs') + ' ' + SHOPS[t].name + '</button>').join('') + '</div>';
+        ready = !!m.shopType;
+      } else if (k === 'touliang') {
+        const mine = P.sites.map((x, i) => i).filter(i => P.sites[i].built);
+        h += '<p class="small">你拿出去的店：</p><div class="choices">' + (mine.length ? mine.map(i => { const t = E.shopType(P.sites[i].card); return '<button data-a="pickMine" data-v="' + i + '" class="' + (m.mySite === i ? 'on' : '') + '">' + seal(t, 'xs') + ' ' + SHOPS[t].name + '</button>'; }).join('') : '<span class="muted small">你还没有已开张的店</span>') + '</div>';
+        h += '<p class="small">换来别人的店：</p>' + v.players.map((Q, pi) => {
+          if (pi === me) return '';
+          const theirs = Q.sites.map((x, i) => i).filter(i => Q.sites[i].built);
+          if (!theirs.length) return '';
+          return '<div class="small muted" style="margin-top:6px">' + esc(Q.name) + '</div><div class="choices">' + theirs.map(i => { const t = E.shopType(Q.sites[i].card); const on = m.target === pi && m.theirSite === i; return '<button data-a="pickTheirs" data-p="' + pi + '" data-v="' + i + '" class="' + (on ? 'on' : '') + '">' + seal(t, 'xs') + ' ' + SHOPS[t].name + '</button>'; }).join('') + '</div>';
+        }).join('');
+        ready = m.mySite !== undefined && m.target !== undefined;
+      }
+      return h + '<div class="acts"><button data-a="close">取消</button><button class="pri" data-a="doPlay" ' + (ready ? '' : 'disabled') + '>打出</button></div>';
+    },
+    over(m, v) {
+      const r = v.result;
+      const rows = r.ranking.map((x, i) => '<tr><td>' + (i === 0 ? '<span class="seal sm c-zhu">魁</span> ' : (i + 1) + '. ') + esc(nameOf(v, x.p)) + ' <span class="small muted">开 ' + x.built + ' 间 · 菜单投资 ' + x.menuInv + ' · 店铺投资 ' + x.shopInv + '</span></td><td>' + x.money + ' 两</td></tr>').join('');
+      const host = App.data.isHost || (App.net && App.net.kind === 'local');
+      return '<h2 class="brush" style="font-size:28px">' + esc(nameOf(v, r.winner)) + ' 成为汴京头号商人</h2><table class="lines">' + rows + '</table>' +
+        '<p class="small muted">' + (v.mode === 'exp' ? '先比是否开满 ' + v.cfg.winShops + ' 间店，再比钱；平手比菜单投资，再比店铺投资。' : '原版：最先达成目标的人立刻获胜。') + '</p>' +
+        '<div class="acts"><button data-a="close">看牌桌</button>' + (host ? '<button class="pri" data-a="again">再来一局</button>' : '') + '</div>';
+    },
+    rules() {
+      return '<h2>规则速览</h2><div class="small">' +
+        '<p><b>目标</b>：开满店铺并攒够钱（开局设置里定）。扩展规则下，有人达成后打完这一轮，开满店的人里钱最多的赢。</p>' +
+        '<p><b>每轮（扩展）</b>：先竞拍，按顺序在 1–5 的格子里出价或弃拍，出价最高的先挑商术牌、先行动；钱在轮到你行动时才付。</p>' +
+        '<p><b>你的回合</b>：① 拿一张商术牌 → ② 可以买一张二品或三品菜 → ③ 可以清你最便宜的空地，放一张店铺牌 → ④ 可以付建造费开一间店 → ⑤ 必须招待一位客人。②③④ 各最多一次。</p>' +
+        '<p><b>招待</b>：排第一位的客人免费；往后选，要在前面每位客人身上放 1 钱。从雅阁翻客人要吃的道数，加上菜单收入；客人会光顾你已开张的对应店铺，每间都算；再拿走客人身上的等待钱。</p>' +
+        '<p><b>菜单</b>：四品 1、三品 2、二品 3、一品 2+骰子。扩展不能花钱去菜，只能用「行善布施」。</p>' +
+        '<p><b>联动</b>：比如关扑铺让你每间卦肆 +2，客人逛到卦肆时才算。</p>' +
+        '<p><b>原版</b>：没有竞拍和商术牌；每回合买一张牌、建店不限、可花 3 钱去一张菜，达成目标立刻获胜。</p></div>' +
+        '<div class="acts"><button class="pri" data-a="close">知道了</button></div>';
+    },
+    menu() {
+      const host = App.data.isHost;
+      return '<h2>更多</h2><div class="choices">' +
+        (App.data.lobby ? '<button data-a="copy2">复制房间链接</button>' : '') +
+        '<button data-a="diag">连线检测</button>' +
+        (host ? '<button data-a="askAbandon">结束这局回大厅</button>' : '') +
+        '<button data-a="leave">回首页</button></div>' +
+        (App.data.lobby ? '<p class="small muted" style="margin-top:10px">房间码 ' + esc(App.data.lobby.code) + '。' + (host ? '你是房主：这个页面关掉，大家就会断线；重新打开选「继续我开的房间」可以接着玩。' : '断线后重新打开链接，会自动回到你的座位。') + '</p>' : '') +
+        '<div class="acts"><button data-a="close">关闭</button></div>';
+    },
+    diag(m) {
+      const items = (m.items || []).map(it => '<li><span class="' + (it.st === 'ok' ? 'ok' : it.st === 'bad' ? 'bad' : 'muted') + '">' + (it.st === 'ok' ? '✓' : it.st === 'bad' ? '✗' : it.st === 'skip' ? '–' : '…') + '</span><span>' + esc(it.text) + '</span></li>').join('');
+      return '<h2>连线检测</h2><p class="small muted">逐项检查：连线组件、牵线服务、能不能连到房主、走直连还是中转。结果可以截图发给开房的人。</p>' +
+        '<div class="row"><input id="dcode" maxlength="4" placeholder="房间码（可不填）" value="' + esc(m.code || '') + '" style="text-transform:uppercase;width:150px"><button class="pri" data-a="runDiag" ' + (m.running ? 'disabled' : '') + '>' + (m.running ? '检测中…' : '开始检测') + '</button></div>' +
+        '<ul class="check" style="margin-top:10px">' + items + '</ul><div class="acts"><button data-a="close">关闭</button></div>';
+    },
+    localSetup() {
+      const names = App.localNames.slice(0, App.localN);
+      return '<h2>同一台手机轮流玩</h2><p class="small muted">适合面对面玩，或者先自己试规则。轮到谁，就把手机交给谁。</p>' +
+        '<div class="row"><span>人数</span>' + [2, 3, 4].map(n => '<button class="sm ' + (App.localN === n ? 'pri' : '') + '" data-a="localN" data-v="' + n + '">' + n + ' 人</button>').join('') + '</div>' +
+        '<div class="form" style="margin-top:10px">' + names.map((nm, i) => '<input id="ln' + i + '" maxlength="12" value="' + esc(nm) + '" data-ln="' + i + '">').join('') + '</div>' +
+        '<label class="ck"><input type="checkbox" data-a="localCover" ' + (App.localCover ? 'checked' : '') + '>换人时先遮住屏幕（防止看到别人的钱和牌）</label>' +
+        '<details style="margin-top:8px"><summary class="small">开局设置</summary>' + cfgForm(App.localCfg, true, 'local') + '</details>' +
+        '<div class="acts"><button data-a="close">取消</button><button class="pri" data-a="localStart">开局</button></div>';
+    },
+  };
+
+  // ---------- 操作 ----------
+  function send(a) {
+    if (!App.net) return;
+    const err = App.net.send(a);
+    if (typeof err === 'string' && err) toast(err);
+  }
+  function openModal(m) { App.modal = m; render(); }
+  function closeModal() { App.modal = null; render(); }
+  function myView() { return App.data && App.data.view; }
+  function hasGoldenPrice(v) { const P = v.players[App.data.me]; return E.activeOngoing(v) === 'wujia' && (P.hand || []).some(id => E.stratKey(id) === 'zhendian'); }
+
+  function startNet(kind, opts) {
+    if (App.net) App.net.destroy();
+    App.data = null; App.status = null; App.modal = null; App.seenServe = -1; App.cover = null; App.lastViewer = null;
+    const common = {
+      onUpdate: onUpdate,
+      onStatus: s => { App.status = s; render(); },
+      onError: msg => toast(msg),
+    };
+    App.net = new N[kind](Object.assign(common, opts));
+    App.screen = 'game';
+    render();
+    App.net.start();
+    N.keepAwake();
+  }
+  function onUpdate(d) {
+    const prev = App.data;
+    App.data = d;
+    const v = d.view;
+    if (v) {
+      let wantCover = false;
+      if (d.local && App.localCover && v.cfg.hideMoney && v.phase !== 'over') {
+        if (App.lastViewer !== null && App.lastViewer !== d.me) wantCover = true;
+      }
+      App.lastViewer = d.me;
+      const ls = v.lastServe;
+      let showedResult = false;
+      if (ls && App.seenServe >= 0 && ls.n > App.seenServe) {
+        if ((ls.p === d.me || d.local) && !ls.hidden) { App.modal = { type: 'result', ls }; showedResult = true; }
+        else if (v.phase !== 'over') toast(nameOf(v, ls.p) + ' 招待了' + ls.custName + (ls.hidden ? '' : '，收入 ' + ls.total + ' 钱'));
+      }
+      App.seenServe = ls ? ls.n : 0;
+      if (wantCover) { if (showedResult) App.coverAfter = d.me; else App.cover = d.me; }
+      if (App.modal && App.modal.type === 'serve' && !(isMyMain(v))) App.modal = null;
+      if (App.modal && App.modal.type === 'play' && !(isMyMain(v))) App.modal = null;
+      if (v.phase === 'over' && (!prev || !prev.view || prev.view.phase !== 'over')) App.modal = { type: 'over' };
+    }
+    render();
+  }
+
+  const A = {
+    join() {
+      const name = (document.getElementById('nm').value || '').trim(); const code = (document.getElementById('code').value || '').trim().toUpperCase();
+      if (!name) { App.homeErr = '先填你的名字'; return render(); }
+      if (!/^[A-Z0-9]{4}$/.test(code)) { App.homeErr = '房间码是 4 个字母或数字'; return render(); }
+      App.homeErr = ''; N.LS.set('bjsj.name', name);
+      try { history.replaceState(null, '', '#' + code); } catch (e) { }
+      startNet('Client', { code, name });
+    },
+    host() {
+      const name = (document.getElementById('nm').value || '').trim();
+      if (!name) { App.homeErr = '先填你的名字'; return render(); }
+      const old = N.LS.get('bjsj.host');
+      if (old && old.state && old.state.phase !== 'over' && !App._confirmNewHost) {
+        App._confirmNewHost = true; App.homeErr = '你还有一局没打完（房间 ' + old.code + '）。再点一次「我来开房」会开新房间，旧的那局就不能继续了。'; return render();
+      }
+      App._confirmNewHost = false; App.homeErr = ''; N.LS.set('bjsj.name', name); N.LS.del('bjsj.host');
+      startNet('Host', { name });
+    },
+    resume() { const sv = N.LS.get('bjsj.host'); if (!sv) return; startNet('Host', { saved: sv }); },
+    resumeLocal() { const sv = N.LS.get('bjsj.local'); if (!sv) return; startNet('Local', { saved: sv }); },
+    localSetup() { openModal({ type: 'localSetup' }); },
+    localN(d) { App.localN = +d.v; render(); },
+    localCover() { App.localCover = !App.localCover; render(); },
+    localStart() {
+      document.querySelectorAll('[data-ln]').forEach(el => (App.localNames[+el.dataset.ln] = el.value.trim() || ('玩家' + (+el.dataset.ln + 1))));
+      startNet('Local', { names: App.localNames.slice(0, App.localN), cfg: E.clone(App.localCfg) });
+    },
+    leave() { if (App.net) App.net.destroy(); App.net = null; App.data = null; App.screen = 'home'; App.modal = null; App.cover = null; render(); },
+    copy() { copyText(shareLink(App.data.lobby.code)); },
+    copy2() { copyText(shareLink(App.data.lobby.code)); },
+    kick(d) { send({ t: 'kick', i: +d.i }); },
+    start() { send({ t: 'start' }); N.keepAwake(); },
+    winMoney(d) { applyCfg(d.scope, { winMoney: +d.v }); },
+    again() { App.modal = null; if (App.net.kind === 'local') { send({ t: 'newGame' }); A.leave(); A.localSetup(); } else send({ t: 'newGame' }); },
+    askAbandon() { openModal({ type: 'confirm', title: '结束这局，回到大厅？', body: '这局的进度会清掉，大家回到大厅重新开局。', okLabel: '结束这局', run: () => send({ t: 'newGame' }) }); },
+    rules() { openModal({ type: 'rules' }); },
+    menu() { openModal({ type: 'menu' }); },
+    diag() { const code = App.data && App.data.lobby ? App.data.lobby.code : ((document.getElementById('code') || {}).value || ''); openModal({ type: 'diag', code: code.toUpperCase(), items: [] }); },
+    runDiag() {
+      const m = App.modal; m.code = (document.getElementById('dcode').value || '').trim().toUpperCase(); m.running = true; m.items = []; render();
+      N.diagnose(m.code, items => { if (App.modal === m) { m.items = items; render(); } }).then(() => { m.running = false; if (App.modal === m) render(); });
+    },
+    close() {
+      App.modal = null;
+      if (App.coverAfter !== null && App.coverAfter !== undefined) { App.cover = App.coverAfter; App.coverAfter = null; }
+      render();
+    },
+    ok() { const m = App.modal; App.modal = null; if (m && m.run) m.run(m); render(); },
+    uncover() { App.cover = null; render(); },
+    showOver() { openModal({ type: 'over' }); },
+    toQueue() { const el = document.getElementById('queue'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    // 竞拍
+    bid(d) { const v = myView(); openModal({ type: 'confirm', title: '出价 ' + d.v + '？', body: '轮到你行动时付 ' + d.v + ' 钱。出价越高，越先挑牌、越先行动。', okLabel: '出价 ' + d.v, run: () => send({ t: 'bid', v: +d.v }) }); void v; },
+    pass() { openModal({ type: 'confirm', title: '弃拍？', body: '不用付钱，但会最后挑牌、最后行动。', okLabel: '弃拍', run: () => send({ t: 'bid', pass: true }) }); },
+    take(d) { send({ t: 'take', id: d.id }); },
+    // 购买
+    buy(d) {
+      const v = myView(), r = +d.r, m = MENU[r];
+      const gold = hasGoldenPrice(v);
+      openModal({ type: 'confirm', title: '买一张' + m.name + '菜？', body: '花 <b>' + E.menuPrice(v, App.data.me, r) + '</b> 钱，放进后厨。以后翻到它，每次收入 ' + (m.dice ? '2+骰子' : m.income) + '。', okLabel: '买', golden: false,
+        goldenHTML: gold ? '<label class="ck"><input type="checkbox" data-a="toggleGold">用「镇店之宝」挡掉物价飞涨（这次不加 1）</label>' : '',
+        run: mm => send({ t: 'buyMenu', rank: r, golden: !!mm.golden }) });
+    },
+    clean(d) {
+      const v = myView(), me = App.data.me, t = E.shopType(d.shop);
+      const gold = hasGoldenPrice(v) && !v.turn.freeClean;
+      if (v.mode === 'base') {
+        const sites = v.players[me].sites.map((x, i) => i).filter(i => !v.players[me].sites[i].card);
+        return openModal({ type: 'confirm', title: '把' + SHOPS[t].name + '放在哪块地？', body: '<div class="choices">' + sites.map(i => '<button data-a="pickSite" data-v="' + i + '" class="' + (i === sites[0] ? 'on' : '') + '">第 ' + (i + 1) + ' 块 · ' + E.cleanFee(v, me, i) + ' 钱</button>').join('') + '</div>', site: sites[0], okLabel: '清地放上',
+          goldenHTML: gold ? '<label class="ck"><input type="checkbox" data-a="toggleGold">用「镇店之宝」挡掉物价飞涨</label>' : '',
+          run: mm => send({ t: 'clean', shop: d.shop, site: mm.site, golden: !!mm.golden }) });
+      }
+      const site = E.vacantSite(v, me);
+      openModal({ type: 'confirm', title: '清第 ' + (site + 1) + ' 块地，放上' + SHOPS[t].name + '？', body: '付清理费 <b>' + E.cleanFee(v, me, site) + '</b> 钱。店铺牌放上去后，还要付建造费 ' + SHOPS[t].cost + ' 才开张。', okLabel: '清地放上',
+        goldenHTML: gold ? '<label class="ck"><input type="checkbox" data-a="toggleGold">用「镇店之宝」挡掉物价飞涨（这次不加 1）</label>' : '',
+        run: mm => send({ t: 'clean', shop: d.shop, golden: !!mm.golden }) });
+    },
+    pickSite(d) { App.modal.site = +d.v; const el = document.querySelectorAll('[data-a="pickSite"]'); el.forEach(b => b.classList.toggle('on', b.dataset.v === d.v)); },
+    build(d) {
+      const v = myView(), me = App.data.me, site = +d.site, t = E.shopType(v.players[me].sites[site].card);
+      const gold = hasGoldenPrice(v) && !v.turn.freeBuild;
+      openModal({ type: 'confirm', title: '开张' + SHOPS[t].name + '？', body: '付建造费 <b>' + E.buildCost(v, me, site) + '</b> 钱。开张后客人光顾时收入 ' + esc(D.shopBaseText(t)) + (D.shopBonusText(t) ? '，并让 ' + esc(D.shopBonusText(t)) : '') + '。', okLabel: '开张',
+        goldenHTML: gold ? '<label class="ck"><input type="checkbox" data-a="toggleGold">用「镇店之宝」挡掉物价飞涨（这次不加 1）</label>' : '',
+        run: mm => send({ t: 'build', site, golden: !!mm.golden }) });
+    },
+    remove(d) { openModal({ type: 'confirm', title: '花 3 钱去掉「' + E.dishName(d.id) + '」？', body: '这张菜会放回供应区。', okLabel: '去掉', run: () => send({ t: 'removeMenu', id: d.id }) }); },
+    toggleGold(d, el) { App.modal.golden = el.checked; if (App.modal.type === 'serve') render(); },
+    undo() { send({ t: 'undo' }); },
+    // 招待
+    serve(d) { openModal({ type: 'serve', qi: +d.qi, use: [], golden: false }); },
+    toggleUse(d, el) { const m = App.modal; m.use = el.checked ? m.use.concat([d.id]) : m.use.filter(x => x !== d.id); render(); },
+    doServe() { const m = App.modal; App.modal = null; send({ t: 'serve', qi: m.qi, use: m.use, golden: !!m.golden }); render(); },
+    // 商术牌
+    play(d) { openModal({ type: 'play', id: d.id, ids: [] }); },
+    pickDish(d) { const m = App.modal; if (m.ids.includes(d.id)) m.ids = m.ids.filter(x => x !== d.id); else if (m.ids.length < 2) m.ids = m.ids.concat([d.id]); render(); },
+    pickRet(d) { App.modal.ret = d.v; render(); },
+    pickArea(d) { App.modal.area = d.v; render(); },
+    pickType(d) { App.modal.shopType = d.v; render(); },
+    pickMine(d) { App.modal.mySite = +d.v; render(); },
+    pickTheirs(d) { App.modal.target = +d.p; App.modal.theirSite = +d.v; render(); },
+    doPlay() {
+      const m = App.modal; const k = E.stratKey(m.id);
+      const a = { t: 'play', id: m.id };
+      if (k === 'xingshan') a.ids = m.ids;
+      if (k === 'zhaopai') a.ret = m.ret;
+      if (k === 'tiaosan') a.area = m.area;
+      if (k === 'zaoyao' || k === 'yajia') a.type = m.shopType;
+      if (k === 'touliang') Object.assign(a, { mySite: m.mySite, target: m.target, theirSite: m.theirSite });
+      App.modal = null; send(a); render();
+    },
+    react(d) { send({ t: d.k, yes: d.yes === '1' }); },
+  };
+
+  function applyCfg(scope, patch) {
+    if (scope === 'local') { Object.assign(App.localCfg, patch); render(); return; }
+    send({ t: 'cfg', cfg: patch });
+  }
+  function copyText(text) {
+    const done = () => toast('链接已复制，发到 LINE 群就行');
+    try { navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text)); } catch (e) { fallbackCopy(text); }
+  }
+  function fallbackCopy(text) { const el = document.getElementById('share'); if (el) { el.select(); try { document.execCommand('copy'); toast('链接已复制'); } catch (e) { toast('请长按链接手动复制'); } } else toast(text); }
+
+  document.addEventListener('click', ev => {
+    const el = ev.target.closest('[data-a]');
+    if (!el) return;
+    if (el.dataset.a === 'closeMask') { if (ev.target === el) closeModal(); return; }
+    const fn = A[el.dataset.a];
+    if (!fn) return;
+    if (el.tagName !== 'INPUT') ev.preventDefault();
+    fn(el.dataset, el, ev);
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && App.modal && !(myView() && myView().pending && myView().pending.kind !== 'wait')) closeModal();
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role="button"][data-a]')) { ev.preventDefault(); ev.target.click(); }
+  });
+  document.addEventListener('change', ev => {
+    const el = ev.target;
+    if (el.dataset && el.dataset.cfg) applyCfg(el.dataset.scope, cfgPatch(el));
+    if (el.dataset && el.dataset.ln !== undefined) App.localNames[+el.dataset.ln] = el.value.trim() || App.localNames[+el.dataset.ln];
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (App.net) App.net.wake(); if (App.screen === 'game') N.keepAwake(); } });
+  window.addEventListener('hashchange', () => { if (App.screen === 'home') render(); });
+  window.addEventListener('beforeunload', ev => { if (App.net && App.net.kind === 'host' && App.data && App.data.view && App.data.view.phase !== 'over') { ev.preventDefault(); ev.returnValue = ''; } });
+
+  window.DSApp = App;
+  render();
+})();
+
+</script>
+</body>
+</html>
