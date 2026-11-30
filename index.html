@@ -154,12 +154,14 @@ h2 { font-size: 17px; }
 
 /* 汴河码头 · 客人 */
 .river { position: relative; background: var(--river); border-radius: 12px; padding: 10px 8px 30px; overflow: hidden; margin-bottom: 6px; }
+.river .riverart { position: relative; z-index: 1; display: block; width: calc(100% + 16px); margin: -10px -8px 10px; aspect-ratio: 6; height: auto; object-fit: cover; border-bottom: 1px solid var(--line); }
 .river .waves { position: absolute; left: 0; bottom: 0; width: 100%; height: 36px; }
 .river .waves path { fill: none; stroke: var(--wave); stroke-width: 1.5; opacity: .35; }
 .river .waves path + path { opacity: .22; }
 .qgrid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .cust { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 7px 5px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; box-shadow: var(--shadow); }
-.cust .art { width: 100%; height: 56px; object-fit: cover; border-radius: 5px; }
+.art.ph { display: block; background: var(--paper2); }
+.cust .art { width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 5px; }
 .cust .pos { font-size: 11px; border-radius: 99px; padding: 0 6px; white-space: nowrap; }
 .cust .pos.free { background: var(--qing-bg); color: var(--qing); }
 .cust .pos.pay { background: var(--jin-bg); color: var(--jin-ink); }
@@ -177,7 +179,7 @@ h2 { font-size: 17px; }
 .shop .sign { background: var(--wood); color: var(--wood-ink); padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
 .shop .sign .sg { width: 26px; height: 26px; border-radius: 4px; border: 1.5px solid var(--wood-line); color: var(--wood-line); font-family: var(--brush); font-size: 18px; display: grid; place-items: center; flex: none; }
 .shop .sign .nm { font-family: var(--brush); font-size: 23px; line-height: 1.1; }
-.shop .art { width: 100%; height: 80px; object-fit: cover; }
+.shop .art { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; display: block; }
 .shop .body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .shop .kv { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; }
 .shop .kv b { font-family: var(--serif); }
@@ -1658,10 +1660,12 @@ window.__mqttReady = new Promise(function (res) {
 
   // ---------- 图片位（img/中文名.png 或 .jpg，没有就用默认画面） ----------
   const IMG = new Map();
-  function art(name, cls) {
-    const st = IMG.get(name);
-    if (st === undefined) { IMG.set(name, 'loading'); probe(name, ['png', 'jpg', 'webp']); return ''; }
-    return st && st !== 'loading' && st !== 'none' ? '<img class="' + (cls || 'art') + '" src="' + esc(st) + '" alt="" loading="lazy">' : '';
+  // reserve=true：这个位置一般有图，加载时先占好位置，免得图出来时按钮往下跳
+  function art(name, cls, reserve) {
+    let st = IMG.get(name);
+    if (st === undefined) { IMG.set(name, 'loading'); probe(name, ['webp', 'png', 'jpg']); st = 'loading'; }
+    if (st === 'loading') return reserve ? '<span class="' + (cls || 'art') + ' ph" aria-hidden="true"></span>' : '';
+    return st && st !== 'none' ? '<img class="' + (cls || 'art') + '" src="' + esc(st) + '" alt="">' : '';
   }
   function probe(name, exts) {
     if (location.protocol === 'about:') { IMG.set(name, 'none'); return; }
@@ -1686,7 +1690,7 @@ window.__mqttReady = new Promise(function (res) {
   function shopCard(id, btn) {
     const t = E.shopType(id), s = SHOPS[t];
     const bonus = D.shopBonusText(t);
-    return '<div class="shop"><div class="sign"><span class="sg">' + s.glyph + '</span><span class="nm">' + s.name + '</span></div>' + art(s.name) +
+    return '<div class="shop"><div class="sign"><span class="sg">' + s.glyph + '</span><span class="nm">' + s.name + '</span></div>' + art(s.name, 'art', true) +
       '<div class="body"><div class="kv"><span>建店 <b class="cost">' + s.cost + '</b> 钱</span><span>收入 <b>' + esc(D.shopBaseText(t)) + '</b></span></div>' +
       '<div class="tx">' + (bonus ? '让 ' + esc(bonus) : '') + '</div>' + (btn || '') + '</div></div>';
   }
@@ -1916,11 +1920,11 @@ window.__mqttReady = new Promise(function (res) {
     const me = App.data.me, my = isMyMain(v);
     const P = me >= 0 ? v.players[me] : null;
     const ownTypes = new Set(P ? P.sites.filter(x => x.card && x.built).map(x => E.shopType(x.card)) : []);
-    let h = '<div class="sec" id="queue"><div class="hd"><h2>汴河码头 · 客人</h2><span class="muted small">牌堆 ' + v.custDeckCount + '</span></div><div class="river">';
+    let h = '<div class="sec" id="queue"><div class="hd"><h2>汴河码头 · 客人</h2><span class="muted small">牌堆 ' + v.custDeckCount + '</span></div><div class="river">' + art('汴河', 'riverart', true);
     h += v.queue.length ? '<div class="qgrid">' + v.queue.map((q, i) => {
       const c = E.custOf(q.id);
       const can = my && P.money >= i;
-      return '<div class="cust">' + art(c.name) + '<span class="pos ' + (i ? 'pay' : 'free') + '">' + (i === 0 ? '免费' : '插队 ' + i + ' 钱') + '</span>' +
+      return '<div class="cust">' + art(c.name, 'art', true) + '<span class="pos ' + (i ? 'pay' : 'free') + '">' + (i === 0 ? '免费' : '插队 ' + i + ' 钱') + '</span>' +
         '<span class="nm">' + esc(c.name) + '</span><span class="eat"><b>' + c.dishes + '</b> 道菜</span>' +
         '<span class="shops">' + c.shops.map(t => ownTypes.has(t) ? seal(t, 'xs') : sealOff(t, 'xs')).join('') + '</span>' +
         '<span class="wait">' + (q.coins ? '身上 ' + q.coins + ' 钱' : '') + '</span>' +
@@ -2011,7 +2015,7 @@ window.__mqttReady = new Promise(function (res) {
         const ok = E.buyLimitOk(v, 'build') && P.money >= cost && !bagong;
         btn = '<button class="' + (ok ? 'pri' : '') + '" data-a="build" data-site="' + i + '" ' + (ok ? '' : 'disabled') + '>开张 · ' + cost + '</button>';
       }
-      return '<div class="lot has">' + sign + '<div class="lb"><span class="muted">待开张</span>' + (btn || '<span>建店 ' + SHOPS[t].cost + ' 钱</span>') + '</div></div>';
+      return '<div class="lot has">' + sign + '<div class="lb"><span class="muted">已占地<br>还没开张</span>' + (btn || '<span>建店 ' + SHOPS[t].cost + ' 钱</span>') + '</div></div>';
     }).join('') + '</div>' +
       (v.mode === 'exp' && next >= 0 ? '<div class="muted small">扩展规则：只能清最便宜的那块空地（下一块是第 ' + (next + 1) + ' 块）。</div>' : '') + '</div>';
     return h;
@@ -2050,6 +2054,12 @@ window.__mqttReady = new Promise(function (res) {
       (ls && !ls.hidden ? '<div class="small" style="margin-top:8px"><b>最近一次招待（' + esc(nameOf(v, ls.p)) + ' · ' + esc(ls.custName) + '）</b></div>' + serveLinesHTML(ls) : '') +
       '<ul class="log">' + v.log.slice().reverse().slice(0, 40).map(e => '<li>' + esc(e.text) + '</li>').join('') + '</ul></details>';
   }
+  // 有已占地、还没开张的店，而且这回合还能开张、钱也够
+  function canOpenShop(v) {
+    const me = App.data.me, P = v.players[me];
+    if (!E.buyLimitOk(v, 'build') || E.effOn(v, me, 'bagong').length) return false;
+    return P.sites.some((x, i) => x.card && !x.built && P.money >= E.buildCost(v, me, i));
+  }
   function dockHTML(v, pg) {
     const me = App.data.me;
     let row = '';
@@ -2060,6 +2070,7 @@ window.__mqttReady = new Promise(function (res) {
       if (v.mode === 'exp') {
         if (v.turn.multi) hint = '挑灯夜战：买菜/清地/建店还能做 ' + (3 - b.menu - b.clean - b.build) + ' 次';
         else hint = '买菜 ' + (b.menu ? '✓' : '○') + ' · 清地 ' + (b.clean ? '✓' : '○') + ' · 建店 ' + (b.build ? '✓' : '○') + (v.turn.freeClean ? ' · 下次清地免费' : '') + (v.turn.freeBuild ? ' · 下次建店免费' : '');
+        if (canOpenShop(v)) hint += ' · 有店可以开张';
       } else hint = (b.menu + b.clean ? '已买牌 ✓' : '可买 1 张牌') + ' · 建店不限 · ' + (b.remove ? '已去菜 ✓' : '可花 3 钱去 1 张菜');
       row = '<div class="in"><span class="hint">' + esc(hint) + '</span>' + (v.canUndo ? '<button data-a="undo">撤回</button>' : '') +
         '<button class="red" data-a="toQueue">选客人招待</button></div>';
