@@ -14,13 +14,14 @@ VOICE: 热闹但讲究的宋代街市，像一套印刷精良的纸牌
 IDEA: 汴京商街的招牌与印章——每张牌是一块店招，店名用书法字，归属用朱红印章
 PICTURE: 牌桌本身就是画面：客人队列、店招、菜签、商术牌
 COLOUR and TYPE: 天青为底、墨色为字、朱砂与金点缀；书法字做牌名，宋体做标题，黑体做操作
-LAYOUT: 手机一栏，从上到下：告示 → 竞拍 → 客人 → 店铺 → 菜单 → 我的街；宽屏两栏，右侧是我的街
+LAYOUT: 手机分两页，底部切换——「汴京街市」（告示 → 商术牌 → 汴河客人 → 店招 → 水牌 → 其他少东家 → 记录）和「我的酒楼」（钱 → 雅阁/后厨 → 商术牌 → 两排地块）；宽屏左右并排
 */
 :root {
   color-scheme: light dark;
   --bg: #e3ebe7; --paper: #fbfaf6; --paper2: #f1efe7; --ink: #1d2725; --ink2: #56645f; --ink3: #85918c; --line: #c9d5cf;
   --qing: #2f5d57; --qing-bg: #dfece8; --zhu: #b33f2c; --zhu-bg: #f6e3de; --jin: #9b7a2c; --jin-bg: #f4ecd6; --zhe: #84552f; --zhe-bg: #f1e4d6;
   --r1: #9b7a2c; --r2: #b33f2c; --r3: #2f5d57; --r4: #7b8782;
+  --jin-ink: #7d6220; --wood: #84552f; --wood-ink: #fbf4e8; --wood-line: #f3d9a8; --slip: #f6f0e0; --slip-line: #d9cfb4; --lot-line: #b8a98a; --river: #cfe2dc; --wave: #2f5d57; --street: #efe6d3;
   --brush: "Ma Shan Zheng", "STXingkai", "STKaiti", "KaiTi", "Kaiti SC", serif;
   --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
   --sans: system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -31,6 +32,7 @@ LAYOUT: 手机一栏，从上到下：告示 → 竞拍 → 客人 → 店铺 �
     --bg: #111715; --paper: #1b2320; --paper2: #212b28; --ink: #e5ece9; --ink2: #a1b1ab; --ink3: #74847e; --line: #33413c;
     --qing: #86bdb2; --qing-bg: #1f3531; --zhu: #e27a63; --zhu-bg: #3a2420; --jin: #d6b46a; --jin-bg: #342c1a; --zhe: #d29a6b; --zhe-bg: #33261b;
     --r1: #d6b46a; --r2: #e27a63; --r3: #86bdb2; --r4: #8e9b96; --shadow: 0 1px 0 rgba(0,0,0,.3);
+    --jin-ink: #d6b46a; --wood: #6b4426; --wood-ink: #f6e7cf; --wood-line: #d9b27a; --slip: #29251d; --slip-line: #4a4233; --lot-line: #5c5240; --river: #17302b; --wave: #86bdb2; --street: #221f19;
   }
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -50,14 +52,14 @@ input, select { font: inherit; font-size: 16px; color: var(--ink); background: v
 input[type=checkbox], input[type=radio] { min-height: 0; width: 18px; height: 18px; padding: 0; margin: 3px 0 0; accent-color: var(--qing); flex: none; }
 label.ck { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
 label.ck .d { display: block; font-size: 12.5px; color: var(--ink2); }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(12px, env(safe-area-inset-left)) 120px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(12px, env(safe-area-inset-left)) 170px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .grow { flex: 1; }
 .muted { color: var(--ink2); }
 .small { font-size: 13px; }
 .brush { font-family: var(--brush); font-weight: 400; }
 .serif { font-family: var(--serif); }
-.money { font-family: var(--serif); font-weight: 700; color: var(--jin); white-space: nowrap; }
+.money { font-family: var(--serif); font-weight: 700; color: var(--jin-ink); white-space: nowrap; }
 h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.15; text-wrap: balance; }
 h2 { font-size: 17px; }
 .sec { margin-top: 14px; }
@@ -79,51 +81,51 @@ h2 { font-size: 17px; }
 @keyframes pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .status.mine .dot { animation: none; } }
 
+/* 两页：手机上「汴京街市」「我的酒楼」切换，宽屏左右并排 */
 .layout { display: grid; gap: 0 18px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 980px) { .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } .layout .side { position: sticky; top: 120px; align-self: start; max-height: calc(100vh - 130px); overflow: auto; padding-bottom: 20px; } }
+@media (max-width: 979px) { .layout.pg-market .col-mine, .layout.pg-mine .col-market { display: none; } }
+@media (min-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .layout .col-mine { position: sticky; top: 120px; align-self: start; max-height: calc(100vh - 130px); overflow: auto; padding-bottom: 20px; }
+}
 
-/* 横向卡牌行 */
-.strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px; }
-.strip > * { flex: none; scroll-snap-align: start; }
-
-/* 卡牌通用 */
+/* 卡牌通用（商术牌） */
 .card { position: relative; width: 148px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .card .art { position: absolute; inset: 0 0 auto 0; width: 100%; height: 86px; object-fit: cover; opacity: .9; }
 .card .art + * { margin-top: 70px; }
 .card .nm { font-family: var(--brush); font-size: 24px; line-height: 1.05; }
 .card .tx { font-size: 12.5px; color: var(--ink2); line-height: 1.4; }
 .card .ft { margin-top: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.card.sel { outline: 2px solid var(--qing); }
-.card.dim { opacity: .55; }
-.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; font-family: var(--serif); font-weight: 700; font-size: 14px; background: var(--jin-bg); color: var(--jin); white-space: nowrap; }
-.badge.zhu { background: var(--zhu-bg); color: var(--zhu); }
-.badge.qing { background: var(--qing-bg); color: var(--qing); }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; font-family: var(--serif); font-weight: 700; font-size: 14px; background: var(--jin-bg); color: var(--jin-ink); white-space: nowrap; }
 .tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 10px; background: var(--paper2); color: var(--ink2); border: 1px solid var(--line); white-space: nowrap; }
 .tag.zhu { color: var(--zhu); border-color: var(--zhu); background: var(--zhu-bg); }
 .tag.qing { color: var(--qing); border-color: var(--qing); background: var(--qing-bg); }
+.tag.on { background: var(--qing); color: #fff; border-color: var(--qing); }
+@media (prefers-color-scheme: dark) { .tag.on { color: #10201c; } }
+.strat { border-top: 4px solid var(--qing); }
+.strat.neg { border-top-color: var(--zhu); }
+.strat .nm { font-size: 22px; }
+.back { min-height: 96px; background: var(--qing); border-color: var(--qing); display: grid; place-items: center; align-content: center;
+  background-image: repeating-linear-gradient(45deg, transparent 0 9px, rgba(255,255,255,.12) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 9px, rgba(255,255,255,.12) 9px 10px); }
+.back .seal { width: 44px; height: 44px; font-size: 30px; background: var(--zhu); }
+.sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
+.sgrid > .card, .hgrid > .card { width: auto; }
+.hgrid > .card { padding: 8px; gap: 4px; }
+.hgrid .strat .nm { font-size: 19px; }
+.hgrid .card .tx { font-size: 12px; }
+.hgrid .card .ft button { width: 100%; }
 
 /* 店铺印章字 */
 .seal { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; font-family: var(--brush); font-size: 24px; line-height: 1; color: #fff; flex: none; }
 .seal.sm { width: 22px; height: 22px; font-size: 15px; border-radius: 4px; }
-.seal.xs { width: 18px; height: 18px; font-size: 13px; border-radius: 4px; }
+.seal.xs { width: 18px; height: 18px; font-size: 13px; border-radius: 3px; }
 .c-zhu { background: var(--zhu); } .c-jin { background: var(--jin); } .c-qing { background: var(--qing); } .c-zhe { background: var(--zhe); }
 @media (prefers-color-scheme: dark) { .seal { color: #121816; } }
-.seal.off { background: transparent; color: var(--ink3); border: 1px dashed var(--ink3); }
+.seal.off { background: transparent; color: var(--ink2); border: 1px dashed var(--ink3); }
 .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; }
-.shop .hdr { display: flex; gap: 8px; align-items: center; }
-.shop .hdr .nm { font-size: 21px; }
-.shop .inc { font-size: 13px; }
 
-/* 客人 */
-.cust { width: 156px; background: linear-gradient(var(--paper), var(--paper)); }
-.cust .pos { font-size: 12px; color: var(--ink2); display: flex; justify-content: space-between; }
-.cust .eat { display: flex; align-items: baseline; gap: 4px; }
-.cust .eat b { font-family: var(--serif); font-size: 28px; line-height: 1; color: var(--zhu); }
-.cust .shops { display: flex; flex-wrap: wrap; gap: 4px; }
-.coins { display: inline-flex; gap: 2px; }
-.coin { width: 12px; height: 12px; border-radius: 50%; background: var(--jin); box-shadow: inset 0 0 0 3px var(--jin-bg); }
-
-/* 菜签 */
+/* 菜 */
 .dish { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 14px; background: var(--paper2); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
 .dish .rk { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-family: var(--serif); font-size: 12px; font-weight: 700; }
 @media (prefers-color-scheme: dark) { .dish .rk { color: #121816; } }
@@ -131,74 +133,137 @@ h2 { font-size: 17px; }
 .dish.pick { cursor: pointer; } .dish.on { outline: 2px solid var(--zhu); }
 .dishes { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* 菜单供应 */
-.supply { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.sup { display: flex; gap: 10px; align-items: center; padding: 10px; }
-.sup .big { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: var(--brush); font-size: 22px; flex: none; }
-@media (prefers-color-scheme: dark) { .sup .big { color: #121816; } }
+/* 告示 */
+.notice { display: flex; gap: 12px; align-items: center; padding: 10px 12px; }
+.notice .seal { width: 42px; height: 42px; font-size: 26px; background: var(--zhu); }
+.notice .nm { font-family: var(--brush); font-size: 24px; line-height: 1.1; }
+.notice.empty { padding: 7px 12px; gap: 10px; }
+.notice.empty .seal { width: 26px; height: 26px; font-size: 17px; border-radius: 4px; }
+.effects { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 
-/* 商术牌 */
-.strat { width: 150px; border-top: 4px solid var(--qing); }
-.strat.neg { border-top-color: var(--zhu); }
-.strat.extra::after { content: "加料"; position: absolute; top: 8px; right: 8px; font-size: 11px; color: var(--zhu); border: 1px solid var(--zhu); border-radius: 4px; padding: 0 4px; }
-.strat .nm { font-size: 22px; }
-.back { width: 150px; min-height: 150px; background: var(--qing); border-color: var(--qing); display: grid; place-items: center;
-  background-image: repeating-linear-gradient(45deg, transparent 0 9px, rgba(255,255,255,.12) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 9px, rgba(255,255,255,.12) 9px 10px); }
-.back .seal { width: 44px; height: 44px; font-size: 30px; background: var(--zhu); }
-
-/* 竞拍板 */
+/* 商术牌（竞拍） */
+.auc { display: flex; flex-direction: column; gap: 10px; }
 .bidboard { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .slot { border: 1px dashed var(--line); border-radius: 8px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--paper2); }
-.slot .v { font-family: var(--serif); font-weight: 700; color: var(--jin); font-size: 20px; }
+.slot .v { font-family: var(--serif); font-weight: 700; color: var(--jin-ink); font-size: 20px; }
 .slot.taken { border-style: solid; background: var(--paper); }
 .slot.can { border: 2px solid var(--qing); cursor: pointer; background: var(--qing-bg); }
 .who { font-size: 12.5px; font-weight: 600; }
-.orderline { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; }
-.orderline .on { background: var(--qing); color: #fff; border-color: var(--qing); }
-@media (prefers-color-scheme: dark) { .orderline .on { color: #10201c; } }
+.orderline { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.orderline .tag { font-size: 12.5px; padding: 1px 9px; }
 
-/* 告示 */
-.notice { display: flex; gap: 12px; align-items: center; border-left: 0; }
-.notice .seal { width: 42px; height: 42px; font-size: 26px; background: var(--zhu); }
-.notice .nm { font-family: var(--brush); font-size: 24px; line-height: 1.1; }
-.effects { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+/* 汴河码头 · 客人 */
+.river { position: relative; background: var(--river); border-radius: 12px; padding: 10px 8px 30px; overflow: hidden; margin-bottom: 6px; }
+.river .waves { position: absolute; left: 0; bottom: 0; width: 100%; height: 36px; }
+.river .waves path { fill: none; stroke: var(--wave); stroke-width: 1.5; opacity: .35; }
+.river .waves path + path { opacity: .22; }
+.qgrid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cust { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 7px 5px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; box-shadow: var(--shadow); }
+.cust .art { width: 100%; height: 56px; object-fit: cover; border-radius: 5px; }
+.cust .pos { font-size: 11px; border-radius: 99px; padding: 0 6px; white-space: nowrap; }
+.cust .pos.free { background: var(--qing-bg); color: var(--qing); }
+.cust .pos.pay { background: var(--jin-bg); color: var(--jin-ink); }
+.cust .nm { font-family: var(--brush); font-size: 23px; line-height: 1.1; }
+.cust .eat { font-size: 11px; color: var(--ink2); }
+.cust .eat b { font-family: var(--serif); font-size: 18px; color: var(--zhu); }
+.cust .shops { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 39px; align-content: flex-start; }
+.cust .wait { font-size: 11px; color: var(--jin-ink); min-height: 16px; }
+.cust button { width: 100%; min-height: 40px; padding: 0; }
+@media (min-width: 600px) { .qgrid { gap: 10px; } .cust .shops .seal.xs { width: 22px; height: 22px; font-size: 15px; } }
 
-/* 我的街 */
-.me .head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.me .bigmoney { font-family: var(--serif); font-weight: 700; font-size: 34px; color: var(--jin); line-height: 1; }
-.sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-.site { border: 1px dashed var(--line); border-radius: 8px; padding: 6px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; text-align: center; font-size: 12px; background: var(--paper2); }
-.site .fee { color: var(--ink3); font-size: 11.5px; }
-.site.next { border: 2px solid var(--qing); }
-.site.has { border-style: solid; background: var(--paper); }
-.site.built { background: var(--qing-bg); border-color: var(--qing); }
-.site .sn { font-family: var(--brush); font-size: 18px; line-height: 1; }
-.site .plus { font-size: 11px; color: var(--qing); font-weight: 700; }
-.site button { min-height: 30px; font-size: 12px; padding: 0 6px; width: 100%; }
-.hand { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-.hand > * { flex: none; }
+/* 店铺展示：店招 */
+.shopgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-bottom: 6px; }
+.shop { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+.shop .sign { background: var(--wood); color: var(--wood-ink); padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
+.shop .sign .sg { width: 26px; height: 26px; border-radius: 4px; border: 1.5px solid var(--wood-line); color: var(--wood-line); font-family: var(--brush); font-size: 18px; display: grid; place-items: center; flex: none; }
+.shop .sign .nm { font-family: var(--brush); font-size: 23px; line-height: 1.1; }
+.shop .art { width: 100%; height: 80px; object-fit: cover; }
+.shop .body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.shop .kv { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; }
+.shop .kv b { font-family: var(--serif); }
+.shop .kv .cost { color: var(--jin-ink); }
+.shop .tx { font-size: 12px; color: var(--ink2); min-height: 18px; flex: 1; }
+.shop .body button { width: 100%; min-height: 40px; }
 
-/* 其他玩家 */
-.others { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+/* 菜单供应：水牌 */
+.slips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.slip { background: var(--slip); border: 1px solid var(--slip-line); border-radius: 4px 4px 10px 10px; padding: 8px 5px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.slip .hole { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--lot-line); }
+.slip .big { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: var(--brush); font-size: 22px; }
+@media (prefers-color-scheme: dark) { .slip .big { color: #121816; } }
+.slip .art { width: 100%; height: 50px; object-fit: cover; border-radius: 4px; }
+.slip .why { min-height: 32px; display: flex; align-items: center; font-size: 11.5px; color: var(--ink2); }
+.slip button { width: 100%; padding: 0 2px; font-size: 12.5px; }
+@media (min-width: 600px) { .slips { gap: 10px; } }
+
+/* 我的酒楼 */
+.mehead { display: flex; gap: 12px; align-items: center; }
+.mehead .nm { font-family: var(--brush); font-size: 26px; line-height: 1.1; }
+.bigmoney { font-family: var(--serif); font-weight: 700; font-size: 36px; color: var(--jin); line-height: 1.1; }
+.mehead .goal { text-align: right; line-height: 1.6; }
+.inn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pile { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+.pile .dishes { justify-content: center; gap: 4px; }
+.pile .dish { font-size: 12px; }
+.stack { position: relative; width: 96px; height: 72px; }
+.stack b, .stack i { position: absolute; width: 80px; height: 60px; border-radius: 6px; }
+.stack b { left: 0; top: 10px; z-index: 2; display: grid; place-items: center; font-family: var(--serif); font-size: 28px; color: #fff; }
+.stack i.l1 { left: 4px; top: 5px; z-index: 1; opacity: .5; }
+.stack i.l2 { left: 8px; top: 0; opacity: .25; }
+.stack.ya b, .stack.ya i { background: var(--qing); }
+.stack.chu b, .stack.chu i { background: var(--wood); }
+.stack.chu b { color: var(--wood-ink); }
+.stack.empty b { background: transparent; border: 1.5px dashed var(--lot-line); color: var(--ink2); }
+@media (prefers-color-scheme: dark) { .stack.ya b { color: #10201c; } }
+.street { background: var(--street); border: 1px solid var(--slip-line); border-radius: 10px; padding: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+.lot { min-height: 104px; border-radius: 6px; border: 1px dashed var(--lot-line); background: var(--slip); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; font-size: 12px; overflow: hidden; }
+.lot .n { color: var(--ink2); font-size: 11.5px; }
+.lot.next { border: 2px solid var(--qing); background: var(--qing-bg); color: var(--qing); }
+.lot.next .n { color: var(--qing); }
+.lot .nx { font-size: 11px; font-weight: 700; }
+.lot.has, .lot.built { justify-content: flex-start; border: 1px solid var(--line); background: var(--paper); }
+.lot .sign { align-self: stretch; background: var(--wood); color: var(--wood-ink); padding: 3px 2px; }
+.lot.has .sign { background: transparent; color: var(--wood); border-bottom: 1px dashed var(--wood); }
+.lot .sign .nm { font-family: var(--brush); font-size: 18px; line-height: 1.3; }
+.lot .lb { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 4px 3px; font-size: 11.5px; }
+.lot .lb b { font-family: var(--serif); }
+.lot .plus { font-size: 11px; color: var(--qing); font-weight: 700; }
+.lot button { min-height: 36px; font-size: 12px; padding: 0 4px; width: 100%; }
+@media (min-width: 600px) { .street { gap: 8px; } .lot { min-height: 112px; } }
+
+/* 其他少东家 */
+.others { display: flex; flex-direction: column; padding: 0; }
+.opp { padding: 9px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
+.opp:last-child { border-bottom: 0; }
 .opp .nmrow { display: flex; gap: 8px; align-items: center; }
 .opp .pn { font-weight: 700; }
-.mini { display: grid; grid-template-columns: repeat(8, 18px); gap: 3px; margin-top: 6px; }
-.mini span { width: 18px; height: 18px; border-radius: 4px; border: 1px dashed var(--line); display: grid; place-items: center; font-family: var(--brush); font-size: 13px; color: #fff; }
-@media (prefers-color-scheme: dark) { .mini span { color: #121816; } }
-.mini span.plan { border-style: solid; border-color: var(--ink3); color: var(--ink2); background: transparent; }
-.online { width: 8px; height: 8px; border-radius: 50%; background: #4a9a6c; display: inline-block; }
+.mini { display: flex; gap: 3px; }
+.mini span { width: 22px; height: 22px; border-radius: 3px; border: 1px dashed var(--lot-line); display: grid; place-items: center; font-family: var(--brush); font-size: 14px; }
+.mini span.b { background: var(--wood); color: var(--wood-ink); border: 1px solid var(--wood); }
+.mini span.plan { border: 1px solid var(--wood); color: var(--wood); }
+.online { width: 8px; height: 8px; border-radius: 50%; background: #4a9a6c; display: inline-block; flex: none; }
 .online.off { background: var(--ink3); }
-.turnmark { color: var(--qing); font-weight: 700; }
 
-/* 日志 */
-.log { list-style: none; margin: 0; padding: 0; font-size: 13px; max-height: 320px; overflow: auto; }
+/* 牌局记录 */
+.logbox summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.logbox summary::-webkit-details-marker { display: none; }
+.logbox summary::before { content: "▸"; color: var(--ink2); }
+.logbox[open] summary::before { content: "▾"; }
+.log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 320px; overflow: auto; }
 .log li { padding: 5px 2px; border-bottom: 1px solid var(--line); color: var(--ink2); }
 .log li:first-child { color: var(--ink); }
 
-/* 底部操作栏 */
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--paper); border-top: 1px solid var(--line); padding: 10px max(12px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
-.dock .in { max-width: 1240px; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.dock .hint { font-size: 13px; color: var(--ink2); flex: 1 1 200px; }
+/* 底部栏：本回合操作 + 两页切换 */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--paper); border-top: 1px solid var(--line); padding: 8px max(12px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 8px; }
+.dock .in { max-width: 1240px; width: 100%; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dock .hint { font-size: 13px; color: var(--ink2); flex: 1 1 150px; }
+.dock .in button { min-height: 44px; }
+.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; background: var(--bg); border-radius: 10px; }
+.tabs button { border: 0; background: transparent; min-height: 44px; border-radius: 8px; }
+.tabs button.on { background: var(--qing); color: #fff; font-weight: 600; }
+.tabs button.on .money { color: var(--wood-line); }
+@media (prefers-color-scheme: dark) { .tabs button.on, .tabs button.on .money { color: #10201c; } }
+@media (min-width: 980px) { .dock .tabs, .dock.tabs-only { display: none; } }
 
 /* 弹窗 */
 .mask { position: fixed; inset: 0; z-index: 50; background: rgba(15, 22, 20, .55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
@@ -215,9 +280,10 @@ h2 { font-size: 17px; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .choices button { min-height: 48px; }
 .choices button.on { border: 2px solid var(--qing); background: var(--qing-bg); }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 60; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: min(92vw, 520px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 60; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: min(92vw, 520px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 .cover { position: fixed; inset: 0; z-index: 70; background: var(--qing); color: #fff; display: grid; place-items: center; text-align: center; padding: 24px; }
 .cover .title { font-family: var(--brush); font-size: 44px; }
+@media (min-width: 980px) { .toast { bottom: 96px; } }
 
 /* 首页 */
 .home { min-height: 100vh; display: grid; place-items: center; padding: 24px 12px; }
@@ -239,11 +305,7 @@ h2 { font-size: 17px; }
 .ok { color: #3f8a5c; font-weight: 700; } .bad { color: var(--zhu); font-weight: 700; }
 .final { background: var(--zhu); color: #fff; border-color: var(--zhu); }
 @media (prefers-color-scheme: dark) { .final { color: #1a0f0c; } }
-@media (max-width: 600px) {
-  .card { width: 138px; } .cust { width: 146px; } .strat, .back { width: 140px; }
-  .hero .title { font-size: 52px; }
-  .sites { gap: 4px; } .site { min-height: 84px; padding: 4px; }
-}
+@media (max-width: 600px) { .hero .title { font-size: 52px; } }
 
 </style>
 <script>
@@ -1590,6 +1652,7 @@ window.__mqttReady = new Promise(function (res) {
   const App = {
     screen: 'home', net: null, data: null, status: null, modal: null, toast: null, toastT: 0,
     cover: null, lastViewer: null, seenServe: -1, homeErr: '', diag: null,
+    page: 'market', pageY: {}, open: {}, scrollTo: null,
     localCfg: E.clone(E.DEFAULT_CFG), localN: 4, localNames: ['玩家一', '玩家二', '玩家三', '玩家四'], localCover: true,
   };
 
@@ -1619,27 +1682,25 @@ window.__mqttReady = new Promise(function (res) {
     const r = E.menuRank(id);
     return '<span class="dish ' + (extra || '') + '" data-id="' + esc(id) + '"><span class="rk rk' + r + '">' + RK[r] + '</span>' + esc(E.dishName(id)) + '</span>';
   }
+  // 店招：棕色木牌上写店名
   function shopCard(id, btn) {
     const t = E.shopType(id), s = SHOPS[t];
     const bonus = D.shopBonusText(t);
-    return '<div class="card shop">' + art(s.name) +
-      '<div class="hdr">' + seal(t) + '<span class="nm brush">' + s.name + '</span></div>' +
-      '<div class="row"><span class="badge" title="建造费">建 ' + s.cost + '</span><span class="inc">收入 <b>' + esc(D.shopBaseText(t)) + '</b></span></div>' +
-      (bonus ? '<div class="tx">让 ' + esc(bonus) + '</div>' : '<div class="tx">&nbsp;</div>') +
-      (btn ? '<div class="ft">' + btn + '</div>' : '') + '</div>';
+    return '<div class="shop"><div class="sign"><span class="sg">' + s.glyph + '</span><span class="nm">' + s.name + '</span></div>' + art(s.name) +
+      '<div class="body"><div class="kv"><span>建店 <b class="cost">' + s.cost + '</b> 钱</span><span>收入 <b>' + esc(D.shopBaseText(t)) + '</b></span></div>' +
+      '<div class="tx">' + (bonus ? '让 ' + esc(bonus) : '') + '</div>' + (btn || '') + '</div></div>';
   }
   function stratCard(id, btn, extraTag) {
     const k = E.stratKey(id), s = STRATS[k];
     let text = s.text;
     if (k === 'dazhang') { const pr = E.dazhangPair(id); text = '这次客人额外光顾' + SHOPS[pr[0]].name + '和' + SHOPS[pr[1]].name; }
     if (k === 'tuichen' && App.data && App.data.view && App.data.view.cfg.tuichenRank === 2) text = '拿 2 张二品菜单放进后厨';
-    const when = s.when === 'serve' ? '<span class="tag qing">招待时用</span>' : s.when === 'react' ? '<span class="tag">自动弹出</span>' : '';
-    return '<div class="card strat ' + (s.neg ? 'neg ' : '') + (s.extra ? 'extra' : '') + '">' + art(s.name) +
+    const when = (s.extra ? '<span class="tag zhu">加料</span>' : '') + (s.when === 'serve' ? '<span class="tag qing">招待时用</span>' : s.when === 'react' ? '<span class="tag">自动弹出</span>' : '');
+    return '<div class="card strat ' + (s.neg ? 'neg' : '') + '">' + art(s.name) +
       '<div class="nm brush">' + esc(E.stratName(id)) + '</div><div class="tx">' + esc(text) + '</div>' +
       '<div class="ft">' + when + (extraTag || '') + (btn || '') + '</div></div>';
   }
   function backCard(label) { return '<div class="card back"><span class="seal">商</span>' + (label ? '<span class="small" style="color:#fff">' + esc(label) + '</span>' : '') + '</div>'; }
-  function coins(n) { if (!n) return ''; let h = '<span class="coins" title="等待钱 ' + n + '">'; for (let i = 0; i < Math.min(n, 8); i++) h += '<span class="coin"></span>'; return h + (n > 8 ? '+' + (n - 8) : '') + '</span>'; }
 
   // ---------- 渲染入口 ----------
   function render() {
@@ -1658,6 +1719,10 @@ window.__mqttReady = new Promise(function (res) {
     if (bgUrl && bgUrl !== 'loading' && bgUrl !== 'none') { document.body.classList.add('has-bg'); document.body.style.backgroundImage = 'url("' + bgUrl + '")'; }
     restoreUi(keep);
     void bg;
+    if (App.scrollTo) {
+      const el = document.getElementById(App.scrollTo); App.scrollTo = null;
+      if (el && window.innerWidth < 980) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
   }
   function saveUi() {
     const k = {};
@@ -1717,7 +1782,7 @@ window.__mqttReady = new Promise(function (res) {
       '<span class="grow"></span>' + (host && !s.host ? '<button class="sm ghost" data-a="kick" data-i="' + i + '">移出</button>' : '') + '</div>').join('');
     return '<div class="wrap"><div class="top"><div class="row"><span class="title">汴京商街</span><span class="grow"></span><button class="sm" data-a="leave">回首页</button></div></div>' +
       '<div class="sec panel" style="text-align:center"><div class="muted small">房间码</div><div class="bigcode">' + esc(L.code) + '</div>' + statusLine() +
-      (host ? '<div class="row" style="margin-top:10px"><input id="share" readonly value="' + esc(shareLink(L.code)) + '" class="grow"><button data-a="copy">复制链接</button></div><div class="muted small" style="margin-top:6px">把链接发到 LINE 群，朋友点开就能加入。开局后你这个页面别关。</div>' : '<div class="muted small">已加入，等房主开局…</div>') +
+      (host ? '<div class="row" style="margin-top:10px"><input id="share" readonly value="' + esc(shareLink(L.code)) + '" class="grow"><button data-a="copy">复制链接</button></div><div class="muted small" style="margin-top:6px">开局后你这个页面别关，关了大家会断线。</div>' : '<div class="muted small">已加入，等房主开局…</div>') +
       (L.lines ? '<div class="row small" style="justify-content:center;margin-top:8px">' + L.lines.map(x => '<span class="tag ' + (x.ok ? 'qing' : '') + '">' + (x.ok ? '✓ ' : '… ') + esc(x.name) + '</span>').join('') + '</div>' : '') +
       '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm ghost" data-a="diag">连线检测</button></div>' +
       '</div><div class="sec panel"><h2>座位（' + L.seats.length + '/4）</h2>' + seats + '</div>' +
@@ -1786,18 +1851,23 @@ window.__mqttReady = new Promise(function (res) {
       '<span class="grow"></span><button class="sm" data-a="rules">规则</button><button class="sm" data-a="menu">更多</button></div>' +
       '<div class="status ' + (st.mine ? 'mine' : '') + '"><span class="dot"></span><span class="grow">' + esc(st.text) + '</span>' +
       (App.status && App.status.level !== 'ok' ? '<span class="small">' + esc(App.status.text) + '</span>' : '') + '</div></div>';
-    h += '<div class="layout"><div class="main">' + noticeHTML(v) + auctionHTML(v) + lastServeHTML(v) + queueHTML(v) + shopsHTML(v) + supplyHTML(v) + '</div>' +
-      '<div class="side">' + (me >= 0 ? myHTML(v) : '') + othersHTML(v) + logHTML(v) + '</div></div></div>';
-    h += dockHTML(v);
+    // 手机：「汴京街市」「我的酒楼」两页，底部切换；宽屏左右并排
+    const pg = curPage();
+    h += '<div class="layout pg-' + pg + '"><div class="col-market">' + noticeHTML(v) + auctionHTML(v) + queueHTML(v) + shopsHTML(v) + supplyHTML(v) + othersHTML(v) + logHTML(v) + '</div>' +
+      (me >= 0 ? '<div class="col-mine">' + myHTML(v) + '</div>' : '') + '</div></div>';
+    h += dockHTML(v, pg);
     if (App.cover !== null) h += '<div class="cover"><div><div class="title">请把手机交给</div><div class="title" style="font-size:56px;margin:10px 0 24px">' + esc(nameOf(v, App.cover)) + '</div><button class="red" data-a="uncover" style="min-width:200px;min-height:52px">我是 ' + esc(nameOf(v, App.cover)) + '，开始</button></div></div>';
     return h;
   }
+  function curPage() { return App.page === 'mine' && App.data && App.data.me >= 0 ? 'mine' : 'market'; }
   function noticeHTML(v) {
     const me = App.data.me;
     const ev = v.active ? EVENTS[v.active] : null;
+    const eff = v.effects && v.effects.length;
+    if (!ev && !eff) return '<div class="sec panel notice empty"><span class="seal">告</span><span class="small muted">告示：暂时没有事件</span></div>';
     let h = '<div class="sec panel notice"><span class="seal">告</span><div class="grow">';
     if (ev) h += '<div class="row"><span class="nm">' + ev.name + '</span><span class="tag ' + (ev.type === 'ongoing' ? 'zhu' : '') + '">' + (ev.type === 'ongoing' ? '持续中' : '上一张事件（已结算）') + '</span></div><div class="small muted">' + esc(ev.text) + '</div>';
-    else h += '<div class="nm">告示</div><div class="small muted">暂时没有事件</div>';
+    else h += '<div class="nm">告示</div>';
     if (v.effects && v.effects.length) {
       h += '<div class="effects">' + v.effects.map(e => {
         const who = e.by === me ? '你打出的' : (e.exempt.includes(me) ? '你挡掉了' : '你受影响');
@@ -1806,51 +1876,61 @@ window.__mqttReady = new Promise(function (res) {
     }
     return h + '</div>' + art(ev ? ev.name : '告示', 'thumb') + '</div>';
   }
+  function tokName(v, t) { return esc(nameOf(v, v.tokens[t].p)); }
   function auctionHTML(v) {
     if (v.mode !== 'exp' || !v.auction) return '';
     const me = App.data.me;
     const inAuction = v.phase === 'auction';
     const taking = v.phase === 'action' && v.turn && v.turn.step === 'take' && v.turn.p === me && !v.pending;
-    if (!inAuction && !v.auction.cards.length) return '';
-    let h = '<div class="sec"><div class="hd"><h2>' + (inAuction ? '竞拍商术牌' : '剩下的商术牌') + '</h2><span class="muted small">牌堆 ' + v.stratDeckCount + '</span></div>';
-    h += '<div class="strip" data-keep="auc">' + v.auction.cards.map(c => c.up && c.id ? stratCard(c.id, taking ? '<button class="sm pri" data-a="take" data-id="' + esc(c.id) + '">拿这张</button>' : '') : backCard('暗牌')).join('') + '</div>';
     const bids = v.auction.bids;
-    const tokName = t => esc(nameOf(v, v.tokens[t].p));
-    const myBidTurn = inAuction && !v.pending && v.tokens[v.bidOrder[v.auction.at]].p === me;
-    const myMoney = me >= 0 ? v.players[me].money : 0;
-    h += '<div class="panel" style="margin-top:6px"><div class="bidboard">' + D.BID_VALUES.map(val => {
-      const tok = Object.keys(bids).find(t => bids[t].v === val);
-      const can = myBidTurn && tok === undefined && val <= myMoney;
-      return '<div class="slot ' + (tok !== undefined ? 'taken' : '') + (can ? ' can' : '') + '" ' + (can ? 'data-a="bid" data-v="' + val + '" role="button" tabindex="0"' : '') + '><span class="v">' + val + '</span><span class="who">' + (tok !== undefined ? tokName(tok) : (can ? '出这个价' : '')) + '</span></div>';
-    }).join('') + '</div>';
-    const passers = Object.keys(bids).filter(t => bids[t].pass !== undefined).sort((a, b) => bids[a].pass - bids[b].pass);
-    h += '<div class="row small" style="margin-top:8px"><span class="muted">弃拍：</span>' + (passers.length ? passers.map(tokName).join('、') : '无') + '<span class="grow"></span>' +
-      (myBidTurn ? '<button class="sm" data-a="pass">弃拍（不付钱，最后行动）</button>' : '') + '</div>';
     const seq = inAuction ? v.bidOrder : v.order;
     const cur = inAuction ? v.auction.at : v.turnIdx;
-    h += '<div class="orderline" style="margin-top:8px"><span class="muted">' + (inAuction ? '出价顺序' : '行动顺序') + '：</span>' +
-      seq.map((t, i) => '<span class="tag ' + (i === cur ? 'on' : '') + '">' + tokName(t) + (!inAuction && bids[t] ? (bids[t].v ? ' ' + bids[t].v : ' 弃') : '') + '</span>').join('<span class="muted">→</span>') + '</div>';
-    h += '<div class="muted small" style="margin-top:6px">出价最高的先挑牌、先行动；钱是轮到你行动时才付。' + (v.tokens.length === 4 && v.players.length === 2 ? '两人局每人有两个标记。' : '') + '</div></div></div>';
-    return h;
+    const order = '<div class="orderline"><span class="muted">' + (inAuction ? '出价顺序' : '行动顺序') + '</span>' +
+      seq.map((t, i) => '<span class="tag ' + (i === cur ? 'on' : '') + '">' + tokName(v, t) + (!inAuction && bids[t] ? (bids[t].v ? ' ' + bids[t].v : ' 弃') : '') + '</span>').join('<span class="muted">→</span>') + '</div>';
+    const n = v.auction.cards.length;
+    const cards = n ? '<div class="sgrid">' + v.auction.cards.map(c => c.up && c.id ? stratCard(c.id, taking ? '<button class="sm pri" data-a="take" data-id="' + esc(c.id) + '">拿这张</button>' : '') : backCard('暗牌')).join('') + '</div>' : '';
+    let h = '<div class="sec"><div class="hd"><h2>商术牌</h2><span class="muted small">牌堆 ' + v.stratDeckCount + (inAuction ? ' · 竞拍中' : ' · 出价已结束') + '</span></div><div class="panel auc">';
+    if (inAuction) {
+      const myBidTurn = !v.pending && v.tokens[v.bidOrder[v.auction.at]].p === me;
+      const myMoney = me >= 0 ? v.players[me].money : 0;
+      h += cards + '<div class="bidboard">' + D.BID_VALUES.map(val => {
+        const tok = Object.keys(bids).find(t => bids[t].v === val);
+        const can = myBidTurn && tok === undefined && val <= myMoney;
+        return '<div class="slot ' + (tok !== undefined ? 'taken' : '') + (can ? ' can' : '') + '" ' + (can ? 'data-a="bid" data-v="' + val + '" role="button" tabindex="0"' : '') + '><span class="v">' + val + '</span><span class="who">' + (tok !== undefined ? tokName(v, tok) : (can ? '出这个价' : '')) + '</span></div>';
+      }).join('') + '</div>';
+      const passers = Object.keys(bids).filter(t => bids[t].pass !== undefined).sort((a, b) => bids[a].pass - bids[b].pass);
+      h += '<div class="row small"><span class="muted">弃拍：</span>' + (passers.length ? passers.map(t => tokName(v, t)).join('、') : '无') + '<span class="grow"></span>' +
+        (myBidTurn ? '<button class="sm" data-a="pass">弃拍（不付钱，最后行动）</button>' : '') + '</div>' + order +
+        '<div class="muted small">出价最高的先挑牌、先行动；钱是轮到你行动时才付。' + (v.tokens.length === 4 && v.players.length === 2 ? '两人局每人有两个标记。' : '') + '</div>';
+    } else {
+      h += order + cards + (n ? '<div class="muted small">' + (taking ? '挑一张拿走' : '还剩 ' + n + ' 张，轮到的人按顺序拿') + '</div>' : '');
+    }
+    return h + '</div></div>';
   }
+  const WAVES = (() => {
+    let d1 = 'M0 12 q16 -8 32 0', d2 = 'M-16 26 q16 -8 32 0';
+    for (let i = 0; i < 40; i++) { d1 += ' t32 0'; d2 += ' t32 0'; }
+    return '<svg class="waves" aria-hidden="true" viewBox="0 0 1280 36" preserveAspectRatio="xMinYMax slice"><path d="' + d1 + '"/><path d="' + d2 + '"/></svg>';
+  })();
   function queueHTML(v) {
     const me = App.data.me, my = isMyMain(v);
     const P = me >= 0 ? v.players[me] : null;
     const ownTypes = new Set(P ? P.sites.filter(x => x.card && x.built).map(x => E.shopType(x.card)) : []);
-    let h = '<div class="sec" id="queue"><div class="hd"><h2>客人队列</h2><span class="muted small">排第一位免费；往后每跳过一位付 1 钱 · 牌堆 ' + v.custDeckCount + '</span></div><div class="strip" data-keep="q">';
-    h += v.queue.map((q, i) => {
+    let h = '<div class="sec" id="queue"><div class="hd"><h2>汴河码头 · 客人</h2><span class="muted small">牌堆 ' + v.custDeckCount + '</span></div><div class="river">';
+    h += v.queue.length ? '<div class="qgrid">' + v.queue.map((q, i) => {
       const c = E.custOf(q.id);
       const can = my && P.money >= i;
-      return '<div class="card cust">' + art(c.name) + '<div class="pos"><span>' + (i === 0 ? '排第 1 · 免费' : '插队 ' + i + ' 钱') + '</span>' + coins(q.coins) + '</div>' +
-        '<div class="nm brush">' + esc(c.name) + '</div><div class="eat"><b>' + c.dishes + '</b><span class="small muted">道菜</span></div>' +
-        '<div class="shops">' + c.shops.map(t => ownTypes.has(t) ? seal(t, 'sm') : sealOff(t, 'sm')).join('') + '</div>' +
-        (my ? '<div class="ft"><button class="sm ' + (can ? 'pri' : '') + '" data-a="serve" data-qi="' + i + '" ' + (can ? '' : 'disabled') + '>招待</button></div>' : '') + '</div>';
-    }).join('');
-    return h + '</div><div class="muted small">实心的店是你已经开张的，客人会去光顾。</div></div>';
+      return '<div class="cust">' + art(c.name) + '<span class="pos ' + (i ? 'pay' : 'free') + '">' + (i === 0 ? '免费' : '插队 ' + i + ' 钱') + '</span>' +
+        '<span class="nm">' + esc(c.name) + '</span><span class="eat"><b>' + c.dishes + '</b> 道菜</span>' +
+        '<span class="shops">' + c.shops.map(t => ownTypes.has(t) ? seal(t, 'xs') : sealOff(t, 'xs')).join('') + '</span>' +
+        '<span class="wait">' + (q.coins ? '身上 ' + q.coins + ' 钱' : '') + '</span>' +
+        (my ? '<button class="' + (can ? 'pri' : '') + '" data-a="serve" data-qi="' + i + '" ' + (can ? '' : 'disabled') + '>招待</button>' : '') + '</div>';
+    }).join('') + '</div>' : '<div class="muted small" style="padding:12px">码头上没有客人</div>';
+    return h + WAVES + '</div><div class="muted small">实心印 = 你已开的店，客人会去光顾；排第一免费，往后每跳一位付 1 钱。</div></div>';
   }
   function shopsHTML(v) {
     const me = App.data.me, my = isMyMain(v);
-    let h = '<div class="sec"><div class="hd"><h2>店铺展示区</h2><span class="muted small">牌堆 ' + v.shopDeckCount + '</span></div><div class="strip" data-keep="shops">';
+    let h = '<div class="sec"><div class="hd"><h2>店铺展示</h2><span class="muted small">牌堆 ' + v.shopDeckCount + '</span></div><div class="shopgrid">';
     let site = -1, fee = 0, canClean = false, why = '';
     if (my) {
       site = E.vacantSite(v, me);
@@ -1865,71 +1945,89 @@ window.__mqttReady = new Promise(function (res) {
   function supplyHTML(v) {
     const me = App.data.me, my = isMyMain(v);
     const buyable = v.mode === 'exp' ? [2, 3] : [1, 2, 3];
-    const show = v.mode === 'exp' ? [1, 2, 3, 4] : [1, 2, 3, 4];
-    let h = '<div class="sec"><div class="hd"><h2>菜单供应</h2></div><div class="supply">';
-    h += show.map(r => {
+    let h = '<div class="sec"><div class="hd"><h2>菜单供应</h2></div><div class="slips">';
+    h += [1, 2, 3, 4].map(r => {
       const m = MENU[r];
-      const can = my && buyable.includes(r);
-      let btn = '';
-      if (can) {
-        const price = E.menuPrice(v, me, r);
-        const ok = E.buyLimitOk(v, 'menu') && v.supply[r] > 0 && v.players[me].money >= price && !E.effOn(v, me, 'duanhuo').length;
-        btn = '<button class="sm ' + (ok ? 'pri' : '') + '" data-a="buy" data-r="' + r + '" ' + (ok ? '' : 'disabled') + '>买 · ' + price + ' 钱</button>';
+      let foot;
+      if (r === 1 && v.mode === 'exp') foot = '<span class="why">靠「招牌菜」</span>';
+      else if (r === 4) foot = '<span class="why">开局自带</span>';
+      else {
+        const price = E.menuPrice(v, me >= 0 ? me : 0, r);
+        if (my && buyable.includes(r)) {
+          const ok = E.buyLimitOk(v, 'menu') && v.supply[r] > 0 && v.players[me].money >= price && !E.effOn(v, me, 'duanhuo').length;
+          foot = '<button class="sm ' + (ok ? 'pri' : '') + '" data-a="buy" data-r="' + r + '" ' + (ok ? '' : 'disabled') + '>买 · ' + price + ' 钱</button>';
+        } else foot = '<span class="why">买价 ' + price + '</span>';
       }
-      const note = r === 1 && v.mode === 'exp' ? '只能靠「招牌菜」' : r === 4 ? '开局自带' : '买价 ' + E.menuPrice(v, me >= 0 ? me : 0, r);
-      return '<div class="panel sup">' + art(m.name, 'thumb') + '<span class="big rk' + r + '">' + RK[r] + '</span><div class="grow"><div><b class="serif">' + m.name + '</b> <span class="small muted">剩 ' + v.supply[r] + '</span></div>' +
-        '<div class="small muted">每张收入 ' + (m.dice ? '2+骰' : m.income) + ' · ' + note + '</div>' + (btn ? '<div style="margin-top:6px">' + btn + '</div>' : '') + '</div></div>';
+      return '<div class="slip"><span class="hole" aria-hidden="true"></span>' + art(m.name) + '<span class="big rk' + r + '">' + RK[r] + '</span><b class="serif">' + m.name + '</b>' +
+        '<span class="small muted">剩 ' + v.supply[r] + '</span><span class="small">收入 ' + (m.dice ? '2+骰' : m.income) + '</span>' + foot + '</div>';
     }).join('');
     return h + '</div></div>';
   }
   function shopBonusFor(P, t) { let b = 0; for (const src of SHOP_TYPES) { const bb = SHOPS[src].bonus; if (bb && bb[t]) b += bb[t] * E.builtCount(P, src); } return b; }
+  function pileHTML(n, cls) {
+    return '<div class="stack ' + cls + (n ? '' : ' empty') + '" aria-hidden="true">' + (n > 2 ? '<i class="l2"></i>' : '') + (n > 1 ? '<i class="l1"></i>' : '') + '<b>' + n + '</b></div>';
+  }
   function myHTML(v) {
     const me = App.data.me, P = v.players[me], my = isMyMain(v);
     const built = E.builtCount(P);
-    let h = '<div class="sec panel me"><div class="head"><div><div class="muted small">我的商街 · ' + esc(P.name) + '</div><div class="bigmoney">' + P.money + '<span class="small"> 两</span></div></div>' +
-      '<div class="grow"></div><div class="small" style="text-align:right">已开 <b>' + built + '</b>/' + v.cfg.winShops + ' 间<br>目标 ' + v.cfg.winMoney + ' 两</div></div>';
+    let h = '<div class="sec panel mehead"><div><div class="nm">' + esc(P.name) + '的酒楼</div><div class="bigmoney">' + P.money + '<span class="small"> 两</span></div></div>' +
+      '<div class="grow"></div><div class="small goal">已开 <b>' + built + '</b>/' + v.cfg.winShops + ' 间<br><span class="muted">目标：' + v.cfg.winShops + ' 间店 + ' + v.cfg.winMoney + ' 两</span></div></div>';
+    // 酒楼：雅阁（牌库）和后厨（弃牌）两叠牌
     const rr = P.roomRanks || {};
-    h += '<div class="small" style="margin-top:10px"><b>雅阁</b>（牌库）' + P.roomCount + ' 张：' + [1, 2, 3, 4].filter(r => rr[r]).map(r => RK[r] + '品 ' + rr[r]).join('、') + (P.roomTop ? ' · 最上面是一品「' + esc(E.dishName(P.roomTop)) + '」' : '') + '</div>';
+    const rk = { 1: 0, 2: 0, 3: 0, 4: 0 }; P.kitchen.forEach(id => rk[E.menuRank(id)]++);
+    const sum = o => [1, 2, 3, 4].filter(r => o[r]).map(r => RK[r] + '品 ' + o[r]).join(' · ');
     const canRemove = my && v.mode === 'base' && v.turn.buys.remove < 1 && P.money >= 3 && P.roomCount + P.kitchen.length > 6;
-    h += '<div class="small" style="margin-top:6px"><b>后厨</b>（弃牌）' + P.kitchen.length + ' 张' + (canRemove ? ' · 点一张菜可以花 3 钱去掉' : '') + '</div><div class="dishes" style="margin-top:4px">' +
-      (P.kitchen.length ? P.kitchen.map(id => canRemove ? '<span data-a="remove" data-id="' + esc(id) + '" role="button">' + dish(id, 'pick') + '</span>' : dish(id)).join('') : '<span class="muted small">空</span>') + '</div>';
+    h += '<div class="sec"><div class="hd"><h2>酒楼</h2><span class="muted small">招待时从雅阁翻菜，吃过的进后厨</span></div><div class="panel inn">' +
+      '<div class="pile">' + pileHTML(P.roomCount, 'ya') + '<b class="serif">雅阁 · 牌库</b><span class="small muted">' + (sum(rr) || '空') + '</span>' +
+      (P.roomTop ? '<span class="small">最上面是一品「' + esc(E.dishName(P.roomTop)) + '」</span>' : '') + '</div>' +
+      '<div class="pile">' + pileHTML(P.kitchen.length, 'chu') + '<b class="serif">后厨 · 弃牌</b><span class="small muted">' + (sum(rk) || '空') + '</span>' +
+      (canRemove ? '<span class="small">点一张菜可以花 3 钱去掉</span>' : '') +
+      (P.kitchen.length ? '<div class="dishes">' + P.kitchen.map(id => canRemove ? '<span data-a="remove" data-id="' + esc(id) + '" role="button" tabindex="0">' + dish(id, 'pick') + '</span>' : dish(id)).join('') + '</div>' : '') + '</div></div></div>';
     if (v.mode === 'exp') {
-      h += '<div class="small" style="margin-top:10px"><b>我的商术牌</b> ' + (P.hand || []).length + ' 张</div><div class="hand" data-keep="hand">' +
-        ((P.hand || []).length ? P.hand.map(id => {
+      const hand = P.hand || [];
+      h += '<div class="sec"><div class="hd"><h2>我的商术牌</h2><span class="muted small">' + hand.length + ' 张</span></div>' +
+        (hand.length ? '<div class="hgrid">' + hand.map(id => {
           const s = STRATS[E.stratKey(id)];
           return stratCard(id, my && s.when === 'main' ? '<button class="sm pri" data-a="play" data-id="' + esc(id) + '">打出</button>' : '');
-        }).join('') : '<span class="muted small">还没有</span>') + '</div>';
+        }).join('') + '</div>' : '<div class="panel muted small">还没有</div>') + '</div>';
     }
-    // 地块
+    // 街面：两排地块，像正版个人板
     const next = E.vacantSite(v, me);
     const bagong = E.effOn(v, me, 'bagong').length > 0;
-    h += '<div class="sites">' + P.sites.map((x, i) => {
-      if (!x.card) return '<div class="site ' + (v.mode === 'exp' && i === next ? 'next' : '') + '"><span class="fee">第 ' + (i + 1) + ' 块</span><span>' + (D.SITE_FEES[i] ? '清理费 ' + D.SITE_FEES[i] : '免清理费') + '</span></div>';
+    h += '<div class="sec" id="sites"><div class="hd"><h2>街面 · ' + P.sites.length + ' 块地</h2><span class="muted small">已开 ' + built + ' 间</span></div><div class="street">' + P.sites.map((x, i) => {
+      if (!x.card) {
+        const nx = v.mode === 'exp' && i === next;
+        return '<div class="lot ' + (nx ? 'next' : '') + '"><span class="n">第 ' + (i + 1) + ' 块</span><span>' + (D.SITE_FEES[i] ? '清理费 ' + D.SITE_FEES[i] : '免清理费') + '</span>' + (nx ? '<span class="nx">下一块</span>' : '') + '</div>';
+      }
       const t = E.shopType(x.card);
-      if (x.built) { const b = shopBonusFor(P, t); return '<div class="site built">' + seal(t, 'sm') + '<span class="sn">' + SHOPS[t].name + '</span>' + (b ? '<span class="plus">联动 +' + b + '</span>' : '<span class="fee">已开张</span>') + '</div>'; }
+      const sign = '<div class="sign"><span class="nm">' + SHOPS[t].name + '</span></div>';
+      if (x.built) {
+        const b = shopBonusFor(P, t);
+        return '<div class="lot built">' + sign + '<div class="lb"><span>收入 <b>' + esc(D.shopBaseText(t)) + '</b></span>' + (b ? '<span class="plus">联动 +' + b + '</span>' : '') + '</div></div>';
+      }
       let btn = '';
       if (my) {
         const cost = E.buildCost(v, me, i);
         const ok = E.buyLimitOk(v, 'build') && P.money >= cost && !bagong;
-        btn = '<button class="' + (ok ? 'pri' : '') + '" data-a="build" data-site="' + i + '" ' + (ok ? '' : 'disabled') + '>建 · ' + cost + '</button>';
+        btn = '<button class="' + (ok ? 'pri' : '') + '" data-a="build" data-site="' + i + '" ' + (ok ? '' : 'disabled') + '>开张 · ' + cost + '</button>';
       }
-      return '<div class="site has">' + seal(t, 'sm') + '<span class="sn">' + SHOPS[t].name + '</span>' + (btn || '<span class="fee">待开张 · 建 ' + SHOPS[t].cost + '</span>') + '</div>';
-    }).join('') + '</div></div>';
+      return '<div class="lot has">' + sign + '<div class="lb"><span class="muted">待开张</span>' + (btn || '<span>建店 ' + SHOPS[t].cost + ' 钱</span>') + '</div></div>';
+    }).join('') + '</div>' +
+      (v.mode === 'exp' && next >= 0 ? '<div class="muted small">扩展规则：只能清最便宜的那块空地（下一块是第 ' + (next + 1) + ' 块）。</div>' : '') + '</div>';
     return h;
   }
   function othersHTML(v) {
     const me = App.data.me, online = App.data.online || [];
     const list = v.players.map((P, i) => i).filter(i => i !== me);
     if (!list.length) return '';
-    return '<div class="sec"><div class="hd"><h2>其他少东家</h2></div><div class="others">' + list.map(i => {
+    return '<div class="sec"><div class="hd"><h2>其他少东家</h2>' + (v.cfg.hideMoney && v.phase !== 'over' ? '<span class="muted small">钱数保密</span>' : '') + '</div><div class="panel others">' + list.map(i => {
       const P = v.players[i];
       const rk = { 1: 0, 2: 0, 3: 0, 4: 0 }; P.kitchen.forEach(id => rk[E.menuRank(id)]++);
       const isTurn = v.turn && v.turn.p === i;
-      return '<div class="panel opp"><div class="nmrow"><span class="online ' + (online[i] === false ? 'off' : '') + '"></span><span class="pn">' + esc(P.name) + '</span>' + (isTurn ? '<span class="turnmark small">行动中</span>' : '') +
-        '<span class="grow"></span><span class="money">' + (P.money === null ? '? 两' : P.money + ' 两') + '</span></div>' +
-        '<div class="small muted">' + (v.mode === 'exp' ? '商术牌 ' + P.handCount + ' 张 · ' : '') + '雅阁 ' + P.roomCount + ' · 后厨 ' + P.kitchen.length + (P.kitchen.length ? '（' + [1, 2, 3, 4].filter(r => rk[r]).map(r => RK[r] + '品' + rk[r]).join(' ') + '）' : '') + '</div>' +
-        '<div class="mini">' + P.sites.map(x => { if (!x.card) return '<span></span>'; const t = E.shopType(x.card); return x.built ? '<span class="c-' + CAT[t] + '" title="' + SHOPS[t].name + '">' + SHOPS[t].glyph + '</span>' : '<span class="plan" title="' + SHOPS[t].name + '（未开张）">' + SHOPS[t].glyph + '</span>'; }).join('') + '</div>' +
-        '<div class="small muted" style="margin-top:4px">已开 ' + E.builtCount(P) + ' 间</div></div>';
+      return '<div class="opp"><div class="nmrow"><span class="online ' + (online[i] === false ? 'off' : '') + '"></span><span class="pn">' + esc(P.name) + '</span>' + (isTurn ? '<span class="tag on">行动中</span>' : '') +
+        '<span class="small muted">已开 ' + E.builtCount(P) + '/' + v.cfg.winShops + '</span><span class="grow"></span><span class="money">' + (P.money === null ? '? 两' : P.money + ' 两') + '</span></div>' +
+        '<div class="mini">' + P.sites.map(x => { if (!x.card) return '<span></span>'; const t = E.shopType(x.card); return x.built ? '<span class="b" title="' + SHOPS[t].name + '">' + SHOPS[t].glyph + '</span>' : '<span class="plan" title="' + SHOPS[t].name + '（待开张）">' + SHOPS[t].glyph + '</span>'; }).join('') + '</div>' +
+        '<div class="small muted">' + (v.mode === 'exp' ? '商术牌 ' + P.handCount + ' · ' : '') + '雅阁 ' + P.roomCount + ' · 后厨 ' + P.kitchen.length + (P.kitchen.length ? '（' + [1, 2, 3, 4].filter(r => rk[r]).map(r => RK[r] + '品' + rk[r]).join(' ') + '）' : '') + '</div></div>';
     }).join('') + '</div></div>';
   }
   function serveLinesHTML(ls) {
@@ -1942,27 +2040,35 @@ window.__mqttReady = new Promise(function (res) {
     rows += '<tr class="total"><td>本次收入</td><td>+' + ls.total + '</td></tr>';
     return '<table class="lines">' + rows + '</table>';
   }
-  function lastServeHTML(v) {
-    const ls = v.lastServe; if (!ls) return '';
-    const who = esc(nameOf(v, ls.p));
-    if (ls.hidden) return '<div class="sec panel small">最近：' + who + ' 招待了' + esc(ls.custName) + '</div>';
-    return '<details class="sec panel"><summary class="small"><b>最近：</b>' + who + ' 招待了' + esc(ls.custName) + '，吃 ' + ls.dishes + ' 道菜，光顾 ' + ls.shops.length + ' 间店，收入 <b class="money">' + ls.total + '</b>' + (ls.used && ls.used.length ? '（用了' + ls.used.map(esc).join('、') + '）' : '') + '</summary>' + serveLinesHTML(ls) + '</details>';
-  }
+  // 牌局记录：标题行显示最近一次招待，点开看明细和完整记录
   function logHTML(v) {
-    return '<details class="sec panel" ' + (window.innerWidth >= 980 ? 'open' : '') + '><summary><b>牌局记录</b></summary><ul class="log">' + v.log.slice().reverse().slice(0, 40).map(e => '<li>' + esc(e.text) + '</li>').join('') + '</ul></details>';
+    const ls = v.lastServe;
+    const open = App.open.log === undefined ? window.innerWidth >= 980 : App.open.log;
+    let recent = '';
+    if (ls) recent = '最近：' + esc(nameOf(v, ls.p)) + ' 招待了' + esc(ls.custName) + (ls.hidden ? '' : '，收入 <b class="money">' + ls.total + '</b>' + (ls.used && ls.used.length ? '（用了' + ls.used.map(esc).join('、') + '）' : ''));
+    return '<details class="sec panel logbox" data-open="log" ' + (open ? 'open' : '') + '><summary><b>牌局记录</b>' + (recent ? '<span class="small muted">' + recent + '</span>' : '') + '</summary>' +
+      (ls && !ls.hidden ? '<div class="small" style="margin-top:8px"><b>最近一次招待（' + esc(nameOf(v, ls.p)) + ' · ' + esc(ls.custName) + '）</b></div>' + serveLinesHTML(ls) : '') +
+      '<ul class="log">' + v.log.slice().reverse().slice(0, 40).map(e => '<li>' + esc(e.text) + '</li>').join('') + '</ul></details>';
   }
-  function dockHTML(v) {
+  function dockHTML(v, pg) {
     const me = App.data.me;
-    if (v.phase === 'over') return '<div class="dock"><div class="in"><span class="hint">这局结束了</span><button class="pri" data-a="showOver">看结果</button></div></div>';
-    if (!isMyMain(v)) return '';
-    const b = v.turn.buys;
-    let hint;
-    if (v.mode === 'exp') {
-      if (v.turn.multi) hint = '挑灯夜战：买菜/清地/建店还能做 ' + (3 - b.menu - b.clean - b.build) + ' 次';
-      else hint = '买菜 ' + (b.menu ? '✓' : '○') + ' · 清地 ' + (b.clean ? '✓' : '○') + ' · 建店 ' + (b.build ? '✓' : '○') + (v.turn.freeClean ? ' · 下次清地免费' : '') + (v.turn.freeBuild ? ' · 下次建店免费' : '');
-    } else hint = (b.menu + b.clean ? '已买牌 ✓' : '可买 1 张牌') + ' · 建店不限 · ' + (b.remove ? '已去菜 ✓' : '可花 3 钱去 1 张菜');
-    return '<div class="dock"><div class="in"><span class="hint">' + esc(hint) + '</span>' + (v.canUndo ? '<button data-a="undo">撤回</button>' : '') +
-      '<button class="red" data-a="toQueue">选客人招待 ↑</button></div></div>';
+    let row = '';
+    if (v.phase === 'over') row = '<div class="in"><span class="hint">这局结束了</span><button class="pri" data-a="showOver">看结果</button></div>';
+    else if (isMyMain(v)) {
+      const b = v.turn.buys;
+      let hint;
+      if (v.mode === 'exp') {
+        if (v.turn.multi) hint = '挑灯夜战：买菜/清地/建店还能做 ' + (3 - b.menu - b.clean - b.build) + ' 次';
+        else hint = '买菜 ' + (b.menu ? '✓' : '○') + ' · 清地 ' + (b.clean ? '✓' : '○') + ' · 建店 ' + (b.build ? '✓' : '○') + (v.turn.freeClean ? ' · 下次清地免费' : '') + (v.turn.freeBuild ? ' · 下次建店免费' : '');
+      } else hint = (b.menu + b.clean ? '已买牌 ✓' : '可买 1 张牌') + ' · 建店不限 · ' + (b.remove ? '已去菜 ✓' : '可花 3 钱去 1 张菜');
+      row = '<div class="in"><span class="hint">' + esc(hint) + '</span>' + (v.canUndo ? '<button data-a="undo">撤回</button>' : '') +
+        '<button class="red" data-a="toQueue">选客人招待</button></div>';
+    }
+    const tabs = me >= 0 ? '<div class="tabs" role="tablist">' +
+      '<button role="tab" aria-selected="' + (pg === 'market') + '" class="' + (pg === 'market' ? 'on' : '') + '" data-a="page" data-v="market">街市</button>' +
+      '<button role="tab" aria-selected="' + (pg === 'mine') + '" class="' + (pg === 'mine' ? 'on' : '') + '" data-a="page" data-v="mine">我的酒楼 · <b class="money">' + v.players[me].money + ' 两</b></button></div>' : '';
+    if (!row && !tabs) return '';
+    return '<div class="dock' + (row ? '' : ' tabs-only') + '">' + row + tabs + '</div>';
   }
 
   // ---------- 弹窗 ----------
@@ -2107,6 +2213,7 @@ window.__mqttReady = new Promise(function (res) {
   function startNet(kind, opts) {
     if (App.net) App.net.destroy();
     App.data = null; App.status = null; App.modal = null; App.seenServe = -1; App.cover = null; App.lastViewer = null;
+    App.page = 'market'; App.pageY = {}; App.open = {};
     const common = {
       onUpdate: onUpdate,
       onStatus: s => { App.status = s; render(); },
@@ -2127,6 +2234,7 @@ window.__mqttReady = new Promise(function (res) {
       if (d.local && App.localCover && v.cfg.hideMoney && v.phase !== 'over') {
         if (App.lastViewer !== null && App.lastViewer !== d.me) wantCover = true;
       }
+      if (App.lastViewer !== null && App.lastViewer !== d.me) { App.page = 'market'; App.pageY = {}; }
       App.lastViewer = d.me;
       const ls = v.lastServe;
       let showedResult = false;
@@ -2194,7 +2302,8 @@ window.__mqttReady = new Promise(function (res) {
     ok() { const m = App.modal; App.modal = null; if (m && m.run) m.run(m); render(); },
     uncover() { App.cover = null; render(); },
     showOver() { openModal({ type: 'over' }); },
-    toQueue() { const el = document.getElementById('queue'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    toQueue() { goPage('market', 'queue'); },
+    page(d) { goPage(d.v); },
     // 竞拍
     bid(d) { const v = myView(); openModal({ type: 'confirm', title: '出价 ' + d.v + '？', body: '轮到你行动时付 ' + d.v + ' 钱。出价越高，越先挑牌、越先行动。', okLabel: '出价 ' + d.v, run: () => send({ t: 'bid', v: +d.v }) }); void v; },
     pass() { openModal({ type: 'confirm', title: '弃拍？', body: '不用付钱，但会最后挑牌、最后行动。', okLabel: '弃拍', run: () => send({ t: 'bid', pass: true }) }); },
@@ -2214,12 +2323,12 @@ window.__mqttReady = new Promise(function (res) {
         const sites = v.players[me].sites.map((x, i) => i).filter(i => !v.players[me].sites[i].card);
         return openModal({ type: 'confirm', title: '把' + SHOPS[t].name + '放在哪块地？', body: '<div class="choices">' + sites.map(i => '<button data-a="pickSite" data-v="' + i + '" class="' + (i === sites[0] ? 'on' : '') + '">第 ' + (i + 1) + ' 块 · ' + E.cleanFee(v, me, i) + ' 钱</button>').join('') + '</div>', site: sites[0], okLabel: '清地放上',
           goldenHTML: gold ? '<label class="ck"><input type="checkbox" data-a="toggleGold">用「镇店之宝」挡掉物价飞涨</label>' : '',
-          run: mm => send({ t: 'clean', shop: d.shop, site: mm.site, golden: !!mm.golden }) });
+          run: mm => { send({ t: 'clean', shop: d.shop, site: mm.site, golden: !!mm.golden }); afterClean(); } });
       }
       const site = E.vacantSite(v, me);
       openModal({ type: 'confirm', title: '清第 ' + (site + 1) + ' 块地，放上' + SHOPS[t].name + '？', body: '付清理费 <b>' + E.cleanFee(v, me, site) + '</b> 钱。店铺牌放上去后，还要付建造费 ' + SHOPS[t].cost + ' 才开张。', okLabel: '清地放上',
         goldenHTML: gold ? '<label class="ck"><input type="checkbox" data-a="toggleGold">用「镇店之宝」挡掉物价飞涨（这次不加 1）</label>' : '',
-        run: mm => send({ t: 'clean', shop: d.shop, golden: !!mm.golden }) });
+        run: mm => { send({ t: 'clean', shop: d.shop, golden: !!mm.golden }); afterClean(); } });
     },
     pickSite(d) { App.modal.site = +d.v; const el = document.querySelectorAll('[data-a="pickSite"]'); el.forEach(b => b.classList.toggle('on', b.dataset.v === d.v)); },
     build(d) {
@@ -2257,12 +2366,26 @@ window.__mqttReady = new Promise(function (res) {
     react(d) { send({ t: d.k, yes: d.yes === '1' }); },
   };
 
+  // 切页：每页记住自己的滚动位置；target 是要滚到的区块
+  function goPage(pg, target) {
+    const narrow = window.innerWidth < 980;
+    const cur = curPage();
+    if (pg !== cur) {
+      App.pageY[cur] = window.scrollY;
+      App.page = pg;
+      render();
+      if (narrow && !target) window.scrollTo(0, App.pageY[pg] || 0);
+    }
+    if (target) { App.scrollTo = target; render(); }
+  }
+  // 清地放上店铺牌后，切到「我的酒楼」看那块地，好接着开张
+  function afterClean() { if (window.innerWidth < 980) { App.pageY[curPage()] = window.scrollY; App.page = 'mine'; App.scrollTo = 'sites'; } }
   function applyCfg(scope, patch) {
     if (scope === 'local') { Object.assign(App.localCfg, patch); render(); return; }
     send({ t: 'cfg', cfg: patch });
   }
   function copyText(text) {
-    const done = () => toast('链接已复制，发到 LINE 群就行');
+    const done = () => toast('链接已复制');
     try { navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text)); } catch (e) { fallbackCopy(text); }
   }
   function fallbackCopy(text) { const el = document.getElementById('share'); if (el) { el.select(); try { document.execCommand('copy'); toast('链接已复制'); } catch (e) { toast('请长按链接手动复制'); } } else toast(text); }
@@ -2285,6 +2408,7 @@ window.__mqttReady = new Promise(function (res) {
     if (el.dataset && el.dataset.cfg) applyCfg(el.dataset.scope, cfgPatch(el));
     if (el.dataset && el.dataset.ln !== undefined) App.localNames[+el.dataset.ln] = el.value.trim() || App.localNames[+el.dataset.ln];
   });
+  document.addEventListener('toggle', ev => { const el = ev.target; if (el && el.dataset && el.dataset.open) App.open[el.dataset.open] = el.open; }, true);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (App.net) App.net.wake(); if (App.screen === 'game') N.keepAwake(); } });
   window.addEventListener('hashchange', () => { if (App.screen === 'home') render(); });
   window.addEventListener('beforeunload', ev => { if (App.net && App.net.kind === 'host' && App.data && App.data.view && App.data.view.phase !== 'over') { ev.preventDefault(); ev.returnValue = ''; } });
